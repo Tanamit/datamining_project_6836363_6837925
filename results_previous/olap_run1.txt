@@ -1,0 +1,1066 @@
+Timing is on.
+Pager usage is off.
+SET
+Time: 4.722 ms
+SET
+Time: 0.074 ms
+=== Q1 Fraud analyst: fraud rate by type x channel x hour (CUBE) ===
+ txn_type | channel | hour_of_day |  txns   | fraud_txns | fraud_pct 
+----------+---------+-------------+---------+------------+-----------
+ ALL      | AGENT   | 0           |    5206 |         63 |    1.2101
+ ALL      | AGENT   | 1           |    1763 |         77 |    4.3676
+ ALL      | AGENT   | 10          |   86552 |         63 |    0.0728
+ ALL      | AGENT   | 11          |   93602 |         48 |    0.0513
+ ALL      | AGENT   | 12          |   90970 |         67 |    0.0737
+ ALL      | AGENT   | 13          |   85189 |         59 |    0.0693
+ ALL      | AGENT   | 14          |   80801 |         60 |    0.0743
+ ALL      | AGENT   | 15          |   85909 |         77 |    0.0896
+ ALL      | AGENT   | 16          |   85794 |         72 |    0.0839
+ ALL      | AGENT   | 17          |  112241 |         82 |    0.0731
+ ALL      | AGENT   | 18          |  125500 |         67 |    0.0534
+ ALL      | AGENT   | 19          |  108061 |         62 |    0.0574
+ ALL      | AGENT   | 2           |     374 |         71 |   18.9840
+ ALL      | AGENT   | 20          |   47875 |         58 |    0.1211
+ ALL      | AGENT   | 21          |   37788 |         53 |    0.1403
+ ALL      | AGENT   | 22          |   27462 |         54 |    0.1966
+ ALL      | AGENT   | 23          |   13900 |         62 |    0.4460
+ ALL      | AGENT   | 3           |     255 |         46 |   18.0392
+ ALL      | AGENT   | 4           |     307 |         64 |   20.8469
+ ALL      | AGENT   | 5           |     706 |         67 |    9.4901
+ ALL      | AGENT   | 6           |    1728 |         67 |    3.8773
+ ALL      | AGENT   | 7           |    5246 |         60 |    1.1437
+ ALL      | AGENT   | 8           |   54847 |         67 |    0.1222
+ ALL      | AGENT   | 9           |   82036 |         69 |    0.0841
+ ALL      | AGENT   | ALL         | 1234112 |       1535 |    0.1244
+ ALL      | ALL     | 0           |   27111 |        358 |    1.3205
+ ALL      | ALL     | 1           |    9018 |        372 |    4.1251
+ ALL      | ALL     | 10          |  445992 |        324 |    0.0726
+ ALL      | ALL     | 11          |  483418 |        339 |    0.0701
+ ALL      | ALL     | 12          |  468474 |        346 |    0.0739
+ ALL      | ALL     | 13          |  439653 |        353 |    0.0803
+ ALL      | ALL     | 14          |  416686 |        341 |    0.0818
+ ALL      | ALL     | 15          |  441612 |        345 |    0.0781
+ ALL      | ALL     | 16          |  439941 |        353 |    0.0802
+ ALL      | ALL     | 17          |  580509 |        343 |    0.0591
+ ALL      | ALL     | 18          |  647814 |        342 |    0.0528
+ ALL      | ALL     | 19          |  553728 |        340 |    0.0614
+ ALL      | ALL     | 2           |    2007 |        326 |   16.2431
+ ALL      | ALL     | 20          |  247806 |        347 |    0.1400
+ ALL      | ALL     | 21          |  194555 |        351 |    0.1804
+ ALL      | ALL     | 22          |  141257 |        323 |    0.2287
+ ALL      | ALL     | 23          |   71587 |        300 |    0.4191
+ ALL      | ALL     | 3           |    1241 |        274 |   22.0790
+ ALL      | ALL     | 4           |    1641 |        366 |   22.3035
+ ALL      | ALL     | 5           |    3420 |        358 |   10.4678
+ ALL      | ALL     | 6           |    8988 |        328 |    3.6493
+ ALL      | ALL     | 7           |   26915 |        368 |    1.3673
+ ALL      | ALL     | 8           |  283518 |        341 |    0.1203
+ ALL      | ALL     | 9           |  425729 |        375 |    0.0881
+ ALL      | ALL     | ALL         | 6362620 |       8213 |    0.1291
+ ALL      | APP     | 0           |   13250 |        184 |    1.3887
+ ALL      | APP     | 1           |    4375 |        187 |    4.2743
+ ALL      | APP     | 10          |  216754 |        155 |    0.0715
+ ALL      | APP     | 11          |  234559 |        180 |    0.0767
+ ALL      | APP     | 12          |  226876 |        150 |    0.0661
+ ALL      | APP     | 13          |  213324 |        182 |    0.0853
+ ALL      | APP     | 14          |  202417 |        164 |    0.0810
+ ALL      | APP     | 15          |  214280 |        159 |    0.0742
+ ALL      | APP     | 16          |  213153 |        179 |    0.0840
+ ALL      | APP     | 17          |  282133 |        163 |    0.0578
+ ALL      | APP     | 18          |  313833 |        176 |    0.0561
+ ALL      | APP     | 19          |  268220 |        171 |    0.0638
+ ALL      | APP     | 2           |     981 |        161 |   16.4118
+ ALL      | APP     | 20          |  120263 |        174 |    0.1447
+ ALL      | APP     | 21          |   94381 |        164 |    0.1738
+ ALL      | APP     | 22          |   68469 |        159 |    0.2322
+ ALL      | APP     | 23          |   34709 |        151 |    0.4350
+ ALL      | APP     | 3           |     575 |        132 |   22.9565
+ ALL      | APP     | 4           |     820 |        183 |   22.3171
+ ALL      | APP     | 5           |    1635 |        179 |   10.9480
+ ALL      | APP     | 6           |    4366 |        161 |    3.6876
+ ALL      | APP     | 7           |   13031 |        180 |    1.3813
+ ALL      | APP     | 8           |  137362 |        159 |    0.1158
+ ALL      | APP     | 9           |  207180 |        199 |    0.0961
+ ALL      | APP     | ALL         | 3086946 |       4052 |    0.1313
+ ALL      | ATM     | 0           |    5221 |         57 |    1.0917
+ ALL      | ATM     | 1           |    1743 |         66 |    3.7866
+ ALL      | ATM     | 10          |   86312 |         55 |    0.0637
+ ALL      | ATM     | 11          |   93808 |         69 |    0.0736
+ ALL      | ATM     | 12          |   91080 |         71 |    0.0780
+ ALL      | ATM     | 13          |   85154 |         63 |    0.0740
+ ALL      | ATM     | 14          |   80535 |         71 |    0.0882
+ ALL      | ATM     | 15          |   85454 |         67 |    0.0784
+ ALL      | ATM     | 16          |   85273 |         67 |    0.0786
+ ALL      | ATM     | 17          |  112093 |         56 |    0.0500
+ ALL      | ATM     | 18          |  126073 |         63 |    0.0500
+ ALL      | ATM     | 19          |  107234 |         63 |    0.0588
+ ALL      | ATM     | 2           |     400 |         54 |   13.5000
+ ALL      | ATM     | 20          |   48217 |         71 |    0.1473
+ ALL      | ATM     | 21          |   37727 |         83 |    0.2200
+ ALL      | ATM     | 22          |   27174 |         56 |    0.2061
+ ALL      | ATM     | 23          |   13869 |         60 |    0.4326
+ ALL      | ATM     | 3           |     259 |         63 |   24.3243
+ ALL      | ATM     | 4           |     321 |         79 |   24.6106
+ ALL      | ATM     | 5           |     648 |         71 |   10.9568
+ ALL      | ATM     | 6           |    1789 |         68 |    3.8010
+ ALL      | ATM     | 7           |    5227 |         65 |    1.2435
+ ALL      | ATM     | 8           |   55292 |         71 |    0.1284
+ ALL      | ATM     | 9           |   82283 |         70 |    0.0851
+ ALL      | ATM     | ALL         | 1233186 |       1579 |    0.1280
+ ALL      | UNKNOWN | 0           |     804 |         14 |    1.7413
+ ALL      | UNKNOWN | 1           |     257 |         11 |    4.2802
+ ALL      | UNKNOWN | 10          |   13417 |         18 |    0.1342
+ ALL      | UNKNOWN | 11          |   14497 |         15 |    0.1035
+ ALL      | UNKNOWN | 12          |   14075 |         16 |    0.1137
+ ALL      | UNKNOWN | 13          |   13092 |         10 |    0.0764
+ ALL      | UNKNOWN | 14          |   12534 |         10 |    0.0798
+ ALL      | UNKNOWN | 15          |   13234 |         10 |    0.0756
+ ALL      | UNKNOWN | 16          |   13095 |          6 |    0.0458
+ ALL      | UNKNOWN | 17          |   17661 |         13 |    0.0736
+ ALL      | UNKNOWN | 18          |   19474 |          9 |    0.0462
+ ALL      | UNKNOWN | 19          |   16705 |         13 |    0.0778
+ ALL      | UNKNOWN | 2           |      49 |          9 |   18.3673
+ ALL      | UNKNOWN | 20          |    7405 |          6 |    0.0810
+ ALL      | UNKNOWN | 21          |    5787 |         11 |    0.1901
+ ALL      | UNKNOWN | 22          |    4269 |         10 |    0.2342
+ ALL      | UNKNOWN | 23          |    2276 |          5 |    0.2197
+ ALL      | UNKNOWN | 3           |      28 |          7 |   25.0000
+ ALL      | UNKNOWN | 4           |      53 |         13 |   24.5283
+ ALL      | UNKNOWN | 5           |      94 |         12 |   12.7660
+ ALL      | UNKNOWN | 6           |     255 |         11 |    4.3137
+ ALL      | UNKNOWN | 7           |     839 |         20 |    2.3838
+ ALL      | UNKNOWN | 8           |    8401 |          9 |    0.1071
+ ALL      | UNKNOWN | 9           |   12577 |         10 |    0.0795
+ ALL      | UNKNOWN | ALL         |  190878 |        268 |    0.1404
+ ALL      | WEB     | 0           |    2630 |         40 |    1.5209
+ ALL      | WEB     | 1           |     880 |         31 |    3.5227
+ ALL      | WEB     | 10          |   42957 |         33 |    0.0768
+ ALL      | WEB     | 11          |   46952 |         27 |    0.0575
+ ALL      | WEB     | 12          |   45473 |         42 |    0.0924
+ ALL      | WEB     | 13          |   42894 |         39 |    0.0909
+ ALL      | WEB     | 14          |   40399 |         36 |    0.0891
+ ALL      | WEB     | 15          |   42735 |         32 |    0.0749
+ ALL      | WEB     | 16          |   42626 |         29 |    0.0680
+ ALL      | WEB     | 17          |   56381 |         29 |    0.0514
+ ALL      | WEB     | 18          |   62934 |         27 |    0.0429
+ ALL      | WEB     | 19          |   53508 |         31 |    0.0579
+ ALL      | WEB     | 2           |     203 |         31 |   15.2709
+ ALL      | WEB     | 20          |   24046 |         38 |    0.1580
+ ALL      | WEB     | 21          |   18872 |         40 |    0.2120
+ ALL      | WEB     | 22          |   13883 |         44 |    0.3169
+ ALL      | WEB     | 23          |    6833 |         22 |    0.3220
+ ALL      | WEB     | 3           |     124 |         26 |   20.9677
+ ALL      | WEB     | 4           |     140 |         27 |   19.2857
+ ALL      | WEB     | 5           |     337 |         29 |    8.6053
+ ALL      | WEB     | 6           |     850 |         21 |    2.4706
+ ALL      | WEB     | 7           |    2572 |         43 |    1.6719
+ ALL      | WEB     | 8           |   27616 |         35 |    0.1267
+ ALL      | WEB     | 9           |   41653 |         27 |    0.0648
+ ALL      | WEB     | ALL         |  617498 |        779 |    0.1262
+ CASH_IN  | AGENT   | 0           |     951 |          0 |    0.0000
+ CASH_IN  | AGENT   | 1           |     460 |          0 |    0.0000
+ CASH_IN  | AGENT   | 10          |   19863 |          0 |    0.0000
+ CASH_IN  | AGENT   | 11          |   21280 |          0 |    0.0000
+ CASH_IN  | AGENT   | 12          |   20420 |          0 |    0.0000
+ CASH_IN  | AGENT   | 13          |   19196 |          0 |    0.0000
+ CASH_IN  | AGENT   | 14          |   18356 |          0 |    0.0000
+ CASH_IN  | AGENT   | 15          |   19313 |          0 |    0.0000
+ CASH_IN  | AGENT   | 16          |   18932 |          0 |    0.0000
+ CASH_IN  | AGENT   | 17          |   24688 |          0 |    0.0000
+ CASH_IN  | AGENT   | 18          |   28054 |          0 |    0.0000
+ CASH_IN  | AGENT   | 19          |   22970 |          0 |    0.0000
+ CASH_IN  | AGENT   | 2           |      75 |          0 |    0.0000
+ CASH_IN  | AGENT   | 20          |    9969 |          0 |    0.0000
+ CASH_IN  | AGENT   | 21          |    7279 |          0 |    0.0000
+ CASH_IN  | AGENT   | 22          |    4774 |          0 |    0.0000
+ CASH_IN  | AGENT   | 23          |    2208 |          0 |    0.0000
+ CASH_IN  | AGENT   | 3           |      53 |          0 |    0.0000
+ CASH_IN  | AGENT   | 4           |      58 |          0 |    0.0000
+ CASH_IN  | AGENT   | 5           |     134 |          0 |    0.0000
+ CASH_IN  | AGENT   | 6           |     288 |          0 |    0.0000
+ CASH_IN  | AGENT   | 7           |     976 |          0 |    0.0000
+ CASH_IN  | AGENT   | 8           |   12482 |          0 |    0.0000
+ CASH_IN  | AGENT   | 9           |   18953 |          0 |    0.0000
+ CASH_IN  | AGENT   | ALL         |  271732 |          0 |    0.0000
+ CASH_IN  | ALL     | 0           |    4855 |          0 |    0.0000
+ CASH_IN  | ALL     | 1           |    2355 |          0 |    0.0000
+ CASH_IN  | ALL     | 10          |  101919 |          0 |    0.0000
+ CASH_IN  | ALL     | 11          |  109067 |          0 |    0.0000
+ CASH_IN  | ALL     | 12          |  104817 |          0 |    0.0000
+ CASH_IN  | ALL     | 13          |   98544 |          0 |    0.0000
+ CASH_IN  | ALL     | 14          |   94500 |          0 |    0.0000
+ CASH_IN  | ALL     | 15          |  100117 |          0 |    0.0000
+ CASH_IN  | ALL     | 16          |   97660 |          0 |    0.0000
+ CASH_IN  | ALL     | 17          |  128189 |          0 |    0.0000
+ CASH_IN  | ALL     | 18          |  144529 |          0 |    0.0000
+ CASH_IN  | ALL     | 19          |  117934 |          0 |    0.0000
+ CASH_IN  | ALL     | 2           |     417 |          0 |    0.0000
+ CASH_IN  | ALL     | 20          |   51783 |          0 |    0.0000
+ CASH_IN  | ALL     | 21          |   37465 |          0 |    0.0000
+ CASH_IN  | ALL     | 22          |   23805 |          0 |    0.0000
+ CASH_IN  | ALL     | 23          |   11170 |          0 |    0.0000
+ CASH_IN  | ALL     | 3           |     230 |          0 |    0.0000
+ CASH_IN  | ALL     | 4           |     302 |          0 |    0.0000
+ CASH_IN  | ALL     | 5           |     609 |          0 |    0.0000
+ CASH_IN  | ALL     | 6           |    1403 |          0 |    0.0000
+ CASH_IN  | ALL     | 7           |    5136 |          0 |    0.0000
+ CASH_IN  | ALL     | 8           |   64337 |          0 |    0.0000
+ CASH_IN  | ALL     | 9           |   98141 |          0 |    0.0000
+ CASH_IN  | ALL     | ALL         | 1399284 |          0 |    0.0000
+ CASH_IN  | APP     | 0           |    2323 |          0 |    0.0000
+ CASH_IN  | APP     | 1           |    1140 |          0 |    0.0000
+ CASH_IN  | APP     | 10          |   49533 |          0 |    0.0000
+ CASH_IN  | APP     | 11          |   52786 |          0 |    0.0000
+ CASH_IN  | APP     | 12          |   50719 |          0 |    0.0000
+ CASH_IN  | APP     | 13          |   47556 |          0 |    0.0000
+ CASH_IN  | APP     | 14          |   45775 |          0 |    0.0000
+ CASH_IN  | APP     | 15          |   48301 |          0 |    0.0000
+ CASH_IN  | APP     | 16          |   47389 |          0 |    0.0000
+ CASH_IN  | APP     | 17          |   62510 |          0 |    0.0000
+ CASH_IN  | APP     | 18          |   70053 |          0 |    0.0000
+ CASH_IN  | APP     | 19          |   57184 |          0 |    0.0000
+ CASH_IN  | APP     | 2           |     213 |          0 |    0.0000
+ CASH_IN  | APP     | 20          |   25142 |          0 |    0.0000
+ CASH_IN  | APP     | 21          |   18156 |          0 |    0.0000
+ CASH_IN  | APP     | 22          |   11434 |          0 |    0.0000
+ CASH_IN  | APP     | 23          |    5455 |          0 |    0.0000
+ CASH_IN  | APP     | 3           |     102 |          0 |    0.0000
+ CASH_IN  | APP     | 4           |     157 |          0 |    0.0000
+ CASH_IN  | APP     | 5           |     287 |          0 |    0.0000
+ CASH_IN  | APP     | 6           |     667 |          0 |    0.0000
+ CASH_IN  | APP     | 7           |    2513 |          0 |    0.0000
+ CASH_IN  | APP     | 8           |   31124 |          0 |    0.0000
+ CASH_IN  | APP     | 9           |   47494 |          0 |    0.0000
+ CASH_IN  | APP     | ALL         |  678013 |          0 |    0.0000
+ CASH_IN  | ATM     | 0           |     954 |          0 |    0.0000
+ CASH_IN  | ATM     | 1           |     447 |          0 |    0.0000
+ CASH_IN  | ATM     | 10          |   19680 |          0 |    0.0000
+ CASH_IN  | ATM     | 11          |   21144 |          0 |    0.0000
+ CASH_IN  | ATM     | 12          |   20392 |          0 |    0.0000
+ CASH_IN  | ATM     | 13          |   19010 |          0 |    0.0000
+ CASH_IN  | ATM     | 14          |   18271 |          0 |    0.0000
+ CASH_IN  | ATM     | 15          |   19660 |          0 |    0.0000
+ CASH_IN  | ATM     | 16          |   18972 |          0 |    0.0000
+ CASH_IN  | ATM     | 17          |   24678 |          0 |    0.0000
+ CASH_IN  | ATM     | 18          |   28072 |          0 |    0.0000
+ CASH_IN  | ATM     | 19          |   22981 |          0 |    0.0000
+ CASH_IN  | ATM     | 2           |      75 |          0 |    0.0000
+ CASH_IN  | ATM     | 20          |   10032 |          0 |    0.0000
+ CASH_IN  | ATM     | 21          |    7164 |          0 |    0.0000
+ CASH_IN  | ATM     | 22          |    4576 |          0 |    0.0000
+ CASH_IN  | ATM     | 23          |    2134 |          0 |    0.0000
+ CASH_IN  | ATM     | 3           |      42 |          0 |    0.0000
+ CASH_IN  | ATM     | 4           |      53 |          0 |    0.0000
+ CASH_IN  | ATM     | 5           |     114 |          0 |    0.0000
+ CASH_IN  | ATM     | 6           |     279 |          0 |    0.0000
+ CASH_IN  | ATM     | 7           |    1014 |          0 |    0.0000
+ CASH_IN  | ATM     | 8           |   12542 |          0 |    0.0000
+ CASH_IN  | ATM     | 9           |   19086 |          0 |    0.0000
+ CASH_IN  | ATM     | ALL         |  271372 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 0           |     158 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 1           |      59 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 10          |    3054 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 11          |    3209 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 12          |    3140 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 13          |    2950 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 14          |    2914 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 15          |    3040 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 16          |    2873 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 17          |    3826 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 18          |    4299 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 19          |    3530 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 2           |       7 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 20          |    1510 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 21          |    1122 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 22          |     679 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 23          |     360 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 3           |       6 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 4           |       7 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 5           |      10 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 6           |      33 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 7           |     179 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 8           |    1936 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | 9           |    2882 |          0 |    0.0000
+ CASH_IN  | UNKNOWN | ALL         |   41783 |          0 |    0.0000
+ CASH_IN  | WEB     | 0           |     469 |          0 |    0.0000
+ CASH_IN  | WEB     | 1           |     249 |          0 |    0.0000
+ CASH_IN  | WEB     | 10          |    9789 |          0 |    0.0000
+ CASH_IN  | WEB     | 11          |   10648 |          0 |    0.0000
+ CASH_IN  | WEB     | 12          |   10146 |          0 |    0.0000
+ CASH_IN  | WEB     | 13          |    9832 |          0 |    0.0000
+ CASH_IN  | WEB     | 14          |    9184 |          0 |    0.0000
+ CASH_IN  | WEB     | 15          |    9803 |          0 |    0.0000
+ CASH_IN  | WEB     | 16          |    9494 |          0 |    0.0000
+ CASH_IN  | WEB     | 17          |   12487 |          0 |    0.0000
+ CASH_IN  | WEB     | 18          |   14051 |          0 |    0.0000
+ CASH_IN  | WEB     | 19          |   11269 |          0 |    0.0000
+ CASH_IN  | WEB     | 2           |      47 |          0 |    0.0000
+ CASH_IN  | WEB     | 20          |    5130 |          0 |    0.0000
+ CASH_IN  | WEB     | 21          |    3744 |          0 |    0.0000
+ CASH_IN  | WEB     | 22          |    2342 |          0 |    0.0000
+ CASH_IN  | WEB     | 23          |    1013 |          0 |    0.0000
+ CASH_IN  | WEB     | 3           |      27 |          0 |    0.0000
+ CASH_IN  | WEB     | 4           |      27 |          0 |    0.0000
+ CASH_IN  | WEB     | 5           |      64 |          0 |    0.0000
+ CASH_IN  | WEB     | 6           |     136 |          0 |    0.0000
+ CASH_IN  | WEB     | 7           |     454 |          0 |    0.0000
+ CASH_IN  | WEB     | 8           |    6253 |          0 |    0.0000
+ CASH_IN  | WEB     | 9           |    9726 |          0 |    0.0000
+ CASH_IN  | WEB     | ALL         |  136384 |          0 |    0.0000
+ CASH_OUT | AGENT   | 0           |     747 |         29 |    3.8822
+ CASH_OUT | AGENT   | 1           |     226 |         38 |   16.8142
+ CASH_OUT | AGENT   | 10          |   31216 |         32 |    0.1025
+ CASH_OUT | AGENT   | 11          |   34359 |         21 |    0.0611
+ CASH_OUT | AGENT   | 12          |   33719 |         31 |    0.0919
+ CASH_OUT | AGENT   | 13          |   31383 |         36 |    0.1147
+ CASH_OUT | AGENT   | 14          |   29528 |         29 |    0.0982
+ CASH_OUT | AGENT   | 15          |   31555 |         43 |    0.1363
+ CASH_OUT | AGENT   | 16          |   32594 |         39 |    0.1197
+ CASH_OUT | AGENT   | 17          |   43510 |         42 |    0.0965
+ CASH_OUT | AGENT   | 18          |   48287 |         35 |    0.0725
+ CASH_OUT | AGENT   | 19          |   38160 |         29 |    0.0760
+ CASH_OUT | AGENT   | 2           |      86 |         38 |   44.1860
+ CASH_OUT | AGENT   | 20          |   13491 |         32 |    0.2372
+ CASH_OUT | AGENT   | 21          |    8611 |         30 |    0.3484
+ CASH_OUT | AGENT   | 22          |    4960 |         28 |    0.5645
+ CASH_OUT | AGENT   | 23          |    2339 |         34 |    1.4536
+ CASH_OUT | AGENT   | 3           |      56 |         25 |   44.6429
+ CASH_OUT | AGENT   | 4           |      66 |         31 |   46.9697
+ CASH_OUT | AGENT   | 5           |     103 |         34 |   33.0097
+ CASH_OUT | AGENT   | 6           |     296 |         34 |   11.4865
+ CASH_OUT | AGENT   | 7           |    1513 |         31 |    2.0489
+ CASH_OUT | AGENT   | 8           |   18304 |         30 |    0.1639
+ CASH_OUT | AGENT   | 9           |   29038 |         35 |    0.1205
+ CASH_OUT | AGENT   | ALL         |  434147 |        786 |    0.1810
+ CASH_OUT | ALL     | 0           |    3898 |        180 |    4.6178
+ CASH_OUT | ALL     | 1           |    1256 |        186 |   14.8089
+ CASH_OUT | ALL     | 10          |  160847 |        162 |    0.1007
+ CASH_OUT | ALL     | 11          |  177388 |        171 |    0.0964
+ CASH_OUT | ALL     | 12          |  173719 |        174 |    0.1002
+ CASH_OUT | ALL     | 13          |  161573 |        178 |    0.1102
+ CASH_OUT | ALL     | 14          |  151804 |        172 |    0.1133
+ CASH_OUT | ALL     | 15          |  161643 |        173 |    0.1070
+ CASH_OUT | ALL     | 16          |  165915 |        177 |    0.1067
+ CASH_OUT | ALL     | 17          |  224115 |        173 |    0.0772
+ CASH_OUT | ALL     | 18          |  249488 |        171 |    0.0685
+ CASH_OUT | ALL     | 19          |  196356 |        170 |    0.0866
+ CASH_OUT | ALL     | 2           |     432 |        163 |   37.7315
+ CASH_OUT | ALL     | 20          |   70400 |        174 |    0.2472
+ CASH_OUT | ALL     | 21          |   44374 |        176 |    0.3966
+ CASH_OUT | ALL     | 22          |   26168 |        161 |    0.6153
+ CASH_OUT | ALL     | 23          |   11997 |        150 |    1.2503
+ CASH_OUT | ALL     | 3           |     277 |        137 |   49.4585
+ CASH_OUT | ALL     | 4           |     373 |        183 |   49.0617
+ CASH_OUT | ALL     | 5           |     517 |        179 |   34.6228
+ CASH_OUT | ALL     | 6           |    1494 |        164 |   10.9772
+ CASH_OUT | ALL     | 7           |    7659 |        184 |    2.4024
+ CASH_OUT | ALL     | 8           |   94825 |        170 |    0.1793
+ CASH_OUT | ALL     | 9           |  150982 |        188 |    0.1245
+ CASH_OUT | ALL     | ALL         | 2237500 |       4116 |    0.1840
+ CASH_OUT | APP     | 0           |    1963 |         96 |    4.8905
+ CASH_OUT | APP     | 1           |     628 |         97 |   15.4459
+ CASH_OUT | APP     | 10          |   77953 |         77 |    0.0988
+ CASH_OUT | APP     | 11          |   86339 |         96 |    0.1112
+ CASH_OUT | APP     | 12          |   84054 |         75 |    0.0892
+ CASH_OUT | APP     | 13          |   78260 |         94 |    0.1201
+ CASH_OUT | APP     | 14          |   73873 |         78 |    0.1056
+ CASH_OUT | APP     | 15          |   78535 |         74 |    0.0942
+ CASH_OUT | APP     | 16          |   80269 |         92 |    0.1146
+ CASH_OUT | APP     | 17          |  108748 |         74 |    0.0680
+ CASH_OUT | APP     | 18          |  121025 |         88 |    0.0727
+ CASH_OUT | APP     | 19          |   95251 |         84 |    0.0882
+ CASH_OUT | APP     | 2           |     198 |         82 |   41.4141
+ CASH_OUT | APP     | 20          |   34235 |         89 |    0.2600
+ CASH_OUT | APP     | 21          |   21751 |         78 |    0.3586
+ CASH_OUT | APP     | 22          |   12758 |         79 |    0.6192
+ CASH_OUT | APP     | 23          |    5783 |         72 |    1.2450
+ CASH_OUT | APP     | 3           |     128 |         65 |   50.7813
+ CASH_OUT | APP     | 4           |     181 |         97 |   53.5912
+ CASH_OUT | APP     | 5           |     239 |         87 |   36.4017
+ CASH_OUT | APP     | 6           |     735 |         80 |   10.8844
+ CASH_OUT | APP     | 7           |    3656 |         89 |    2.4344
+ CASH_OUT | APP     | 8           |   45862 |         80 |    0.1744
+ CASH_OUT | APP     | 9           |   73468 |        104 |    0.1416
+ CASH_OUT | APP     | ALL         | 1085892 |       2027 |    0.1867
+ CASH_OUT | ATM     | 0           |     739 |         33 |    4.4655
+ CASH_OUT | ATM     | 1           |     236 |         32 |   13.5593
+ CASH_OUT | ATM     | 10          |   31277 |         26 |    0.0831
+ CASH_OUT | ATM     | 11          |   34304 |         38 |    0.1108
+ CASH_OUT | ATM     | 12          |   33732 |         38 |    0.1127
+ CASH_OUT | ATM     | 13          |   31496 |         26 |    0.0826
+ CASH_OUT | ATM     | 14          |   29265 |         40 |    0.1367
+ CASH_OUT | ATM     | 15          |   31188 |         40 |    0.1283
+ CASH_OUT | ATM     | 16          |   32120 |         27 |    0.0841
+ CASH_OUT | ATM     | 17          |   43276 |         29 |    0.0670
+ CASH_OUT | ATM     | 18          |   48543 |         28 |    0.0577
+ CASH_OUT | ATM     | 19          |   38112 |         34 |    0.0892
+ CASH_OUT | ATM     | 2           |      90 |         25 |   27.7778
+ CASH_OUT | ATM     | 20          |   13900 |         31 |    0.2230
+ CASH_OUT | ATM     | 21          |    8394 |         41 |    0.4884
+ CASH_OUT | ATM     | 22          |    5126 |         27 |    0.5267
+ CASH_OUT | ATM     | 23          |    2333 |         28 |    1.2002
+ CASH_OUT | ATM     | 3           |      59 |         32 |   54.2373
+ CASH_OUT | ATM     | 4           |      77 |         34 |   44.1558
+ CASH_OUT | ATM     | 5           |     102 |         39 |   38.2353
+ CASH_OUT | ATM     | 6           |     280 |         31 |   11.0714
+ CASH_OUT | ATM     | 7           |    1501 |         35 |    2.3318
+ CASH_OUT | ATM     | 8           |   18623 |         37 |    0.1987
+ CASH_OUT | ATM     | 9           |   29216 |         34 |    0.1164
+ CASH_OUT | ATM     | ALL         |  433989 |        785 |    0.1809
+ CASH_OUT | UNKNOWN | 0           |     102 |          6 |    5.8824
+ CASH_OUT | UNKNOWN | 1           |      44 |          5 |   11.3636
+ CASH_OUT | UNKNOWN | 10          |    4862 |          9 |    0.1851
+ CASH_OUT | UNKNOWN | 11          |    5342 |          8 |    0.1498
+ CASH_OUT | UNKNOWN | 12          |    5309 |         11 |    0.2072
+ CASH_OUT | UNKNOWN | 13          |    4811 |          4 |    0.0831
+ CASH_OUT | UNKNOWN | 14          |    4462 |          4 |    0.0896
+ CASH_OUT | UNKNOWN | 15          |    4790 |          3 |    0.0626
+ CASH_OUT | UNKNOWN | 16          |    4900 |          5 |    0.1020
+ CASH_OUT | UNKNOWN | 17          |    6866 |         11 |    0.1602
+ CASH_OUT | UNKNOWN | 18          |    7460 |          5 |    0.0670
+ CASH_OUT | UNKNOWN | 19          |    5924 |          7 |    0.1182
+ CASH_OUT | UNKNOWN | 2           |      17 |          5 |   29.4118
+ CASH_OUT | UNKNOWN | 20          |    2098 |          5 |    0.2383
+ CASH_OUT | UNKNOWN | 21          |    1326 |          6 |    0.4525
+ CASH_OUT | UNKNOWN | 22          |     754 |          3 |    0.3979
+ CASH_OUT | UNKNOWN | 23          |     397 |          3 |    0.7557
+ CASH_OUT | UNKNOWN | 3           |       8 |          3 |   37.5000
+ CASH_OUT | UNKNOWN | 4           |      14 |          8 |   57.1429
+ CASH_OUT | UNKNOWN | 5           |      17 |          6 |   35.2941
+ CASH_OUT | UNKNOWN | 6           |      46 |          7 |   15.2174
+ CASH_OUT | UNKNOWN | 7           |     235 |          7 |    2.9787
+ CASH_OUT | UNKNOWN | 8           |    2791 |          6 |    0.2150
+ CASH_OUT | UNKNOWN | 9           |    4484 |          5 |    0.1115
+ CASH_OUT | UNKNOWN | ALL         |   67059 |        142 |    0.2118
+ CASH_OUT | WEB     | 0           |     347 |         16 |    4.6110
+ CASH_OUT | WEB     | 1           |     122 |         14 |   11.4754
+ CASH_OUT | WEB     | 10          |   15539 |         18 |    0.1158
+ CASH_OUT | WEB     | 11          |   17044 |          8 |    0.0469
+ CASH_OUT | WEB     | 12          |   16905 |         19 |    0.1124
+ CASH_OUT | WEB     | 13          |   15623 |         18 |    0.1152
+ CASH_OUT | WEB     | 14          |   14676 |         21 |    0.1431
+ CASH_OUT | WEB     | 15          |   15575 |         13 |    0.0835
+ CASH_OUT | WEB     | 16          |   16032 |         14 |    0.0873
+ CASH_OUT | WEB     | 17          |   21715 |         17 |    0.0783
+ CASH_OUT | WEB     | 18          |   24173 |         15 |    0.0621
+ CASH_OUT | WEB     | 19          |   18909 |         16 |    0.0846
+ CASH_OUT | WEB     | 2           |      41 |         13 |   31.7073
+ CASH_OUT | WEB     | 20          |    6676 |         17 |    0.2546
+ CASH_OUT | WEB     | 21          |    4292 |         21 |    0.4893
+ CASH_OUT | WEB     | 22          |    2570 |         24 |    0.9339
+ CASH_OUT | WEB     | 23          |    1145 |         13 |    1.1354
+ CASH_OUT | WEB     | 3           |      26 |         12 |   46.1538
+ CASH_OUT | WEB     | 4           |      35 |         13 |   37.1429
+ CASH_OUT | WEB     | 5           |      56 |         13 |   23.2143
+ CASH_OUT | WEB     | 6           |     137 |         12 |    8.7591
+ CASH_OUT | WEB     | 7           |     754 |         22 |    2.9178
+ CASH_OUT | WEB     | 8           |    9245 |         17 |    0.1839
+ CASH_OUT | WEB     | 9           |   14776 |         10 |    0.0677
+ CASH_OUT | WEB     | ALL         |  216413 |        376 |    0.1737
+ DEBIT    | AGENT   | 0           |     210 |          0 |    0.0000
+ DEBIT    | AGENT   | 1           |     100 |          0 |    0.0000
+ DEBIT    | AGENT   | 10          |     496 |          0 |    0.0000
+ DEBIT    | AGENT   | 11          |     525 |          0 |    0.0000
+ DEBIT    | AGENT   | 12          |     509 |          0 |    0.0000
+ DEBIT    | AGENT   | 13          |     452 |          0 |    0.0000
+ DEBIT    | AGENT   | 14          |     466 |          0 |    0.0000
+ DEBIT    | AGENT   | 15          |     460 |          0 |    0.0000
+ DEBIT    | AGENT   | 16          |     496 |          0 |    0.0000
+ DEBIT    | AGENT   | 17          |     627 |          0 |    0.0000
+ DEBIT    | AGENT   | 18          |     637 |          0 |    0.0000
+ DEBIT    | AGENT   | 19          |     596 |          0 |    0.0000
+ DEBIT    | AGENT   | 2           |      10 |          0 |    0.0000
+ DEBIT    | AGENT   | 20          |     401 |          0 |    0.0000
+ DEBIT    | AGENT   | 21          |     441 |          0 |    0.0000
+ DEBIT    | AGENT   | 22          |     399 |          0 |    0.0000
+ DEBIT    | AGENT   | 23          |     329 |          0 |    0.0000
+ DEBIT    | AGENT   | 3           |       4 |          0 |    0.0000
+ DEBIT    | AGENT   | 4           |       7 |          0 |    0.0000
+ DEBIT    | AGENT   | 5           |      14 |          0 |    0.0000
+ DEBIT    | AGENT   | 6           |      26 |          0 |    0.0000
+ DEBIT    | AGENT   | 7           |      30 |          0 |    0.0000
+ DEBIT    | AGENT   | 8           |     323 |          0 |    0.0000
+ DEBIT    | AGENT   | 9           |     475 |          0 |    0.0000
+ DEBIT    | AGENT   | ALL         |    8033 |          0 |    0.0000
+ DEBIT    | ALL     | 0           |    1136 |          0 |    0.0000
+ DEBIT    | ALL     | 1           |     449 |          0 |    0.0000
+ DEBIT    | ALL     | 10          |    2544 |          0 |    0.0000
+ DEBIT    | ALL     | 11          |    2791 |          0 |    0.0000
+ DEBIT    | ALL     | 12          |    2675 |          0 |    0.0000
+ DEBIT    | ALL     | 13          |    2337 |          0 |    0.0000
+ DEBIT    | ALL     | 14          |    2339 |          0 |    0.0000
+ DEBIT    | ALL     | 15          |    2581 |          0 |    0.0000
+ DEBIT    | ALL     | 16          |    2505 |          0 |    0.0000
+ DEBIT    | ALL     | 17          |    3112 |          0 |    0.0000
+ DEBIT    | ALL     | 18          |    3441 |          0 |    0.0000
+ DEBIT    | ALL     | 19          |    3110 |          0 |    0.0000
+ DEBIT    | ALL     | 2           |      58 |          0 |    0.0000
+ DEBIT    | ALL     | 20          |    1948 |          0 |    0.0000
+ DEBIT    | ALL     | 21          |    2234 |          0 |    0.0000
+ DEBIT    | ALL     | 22          |    2073 |          0 |    0.0000
+ DEBIT    | ALL     | 23          |    1647 |          0 |    0.0000
+ DEBIT    | ALL     | 3           |      26 |          0 |    0.0000
+ DEBIT    | ALL     | 4           |      29 |          0 |    0.0000
+ DEBIT    | ALL     | 5           |      51 |          0 |    0.0000
+ DEBIT    | ALL     | 6           |     138 |          0 |    0.0000
+ DEBIT    | ALL     | 7           |     189 |          0 |    0.0000
+ DEBIT    | ALL     | 8           |    1566 |          0 |    0.0000
+ DEBIT    | ALL     | 9           |    2453 |          0 |    0.0000
+ DEBIT    | ALL     | ALL         |   41432 |          0 |    0.0000
+ DEBIT    | APP     | 0           |     539 |          0 |    0.0000
+ DEBIT    | APP     | 1           |     195 |          0 |    0.0000
+ DEBIT    | APP     | 10          |    1229 |          0 |    0.0000
+ DEBIT    | APP     | 11          |    1363 |          0 |    0.0000
+ DEBIT    | APP     | 12          |    1268 |          0 |    0.0000
+ DEBIT    | APP     | 13          |    1160 |          0 |    0.0000
+ DEBIT    | APP     | 14          |    1115 |          0 |    0.0000
+ DEBIT    | APP     | 15          |    1291 |          0 |    0.0000
+ DEBIT    | APP     | 16          |    1215 |          0 |    0.0000
+ DEBIT    | APP     | 17          |    1492 |          0 |    0.0000
+ DEBIT    | APP     | 18          |    1688 |          0 |    0.0000
+ DEBIT    | APP     | 19          |    1539 |          0 |    0.0000
+ DEBIT    | APP     | 2           |      28 |          0 |    0.0000
+ DEBIT    | APP     | 20          |     904 |          0 |    0.0000
+ DEBIT    | APP     | 21          |    1119 |          0 |    0.0000
+ DEBIT    | APP     | 22          |     964 |          0 |    0.0000
+ DEBIT    | APP     | 23          |     804 |          0 |    0.0000
+ DEBIT    | APP     | 3           |      14 |          0 |    0.0000
+ DEBIT    | APP     | 4           |      16 |          0 |    0.0000
+ DEBIT    | APP     | 5           |      19 |          0 |    0.0000
+ DEBIT    | APP     | 6           |      66 |          0 |    0.0000
+ DEBIT    | APP     | 7           |      98 |          0 |    0.0000
+ DEBIT    | APP     | 8           |     746 |          0 |    0.0000
+ DEBIT    | APP     | 9           |    1197 |          0 |    0.0000
+ DEBIT    | APP     | ALL         |   20069 |          0 |    0.0000
+ DEBIT    | ATM     | 0           |     224 |          0 |    0.0000
+ DEBIT    | ATM     | 1           |      89 |          0 |    0.0000
+ DEBIT    | ATM     | 10          |     500 |          0 |    0.0000
+ DEBIT    | ATM     | 11          |     536 |          0 |    0.0000
+ DEBIT    | ATM     | 12          |     540 |          0 |    0.0000
+ DEBIT    | ATM     | 13          |     429 |          0 |    0.0000
+ DEBIT    | ATM     | 14          |     444 |          0 |    0.0000
+ DEBIT    | ATM     | 15          |     507 |          0 |    0.0000
+ DEBIT    | ATM     | 16          |     490 |          0 |    0.0000
+ DEBIT    | ATM     | 17          |     594 |          0 |    0.0000
+ DEBIT    | ATM     | 18          |     680 |          0 |    0.0000
+ DEBIT    | ATM     | 19          |     606 |          0 |    0.0000
+ DEBIT    | ATM     | 2           |      13 |          0 |    0.0000
+ DEBIT    | ATM     | 20          |     395 |          0 |    0.0000
+ DEBIT    | ATM     | 21          |     410 |          0 |    0.0000
+ DEBIT    | ATM     | 22          |     425 |          0 |    0.0000
+ DEBIT    | ATM     | 23          |     293 |          0 |    0.0000
+ DEBIT    | ATM     | 3           |       5 |          0 |    0.0000
+ DEBIT    | ATM     | 4           |       5 |          0 |    0.0000
+ DEBIT    | ATM     | 5           |      10 |          0 |    0.0000
+ DEBIT    | ATM     | 6           |      24 |          0 |    0.0000
+ DEBIT    | ATM     | 7           |      39 |          0 |    0.0000
+ DEBIT    | ATM     | 8           |     314 |          0 |    0.0000
+ DEBIT    | ATM     | 9           |     487 |          0 |    0.0000
+ DEBIT    | ATM     | ALL         |    8059 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 0           |      35 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 1           |      14 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 10          |      65 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 11          |      77 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 12          |      91 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 13          |      89 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 14          |      72 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 15          |      65 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 16          |      69 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 17          |     100 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 18          |      99 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 19          |      85 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 2           |       1 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 20          |      69 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 21          |      61 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 22          |      66 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 23          |      52 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 6           |       6 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 7           |       6 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 8           |      36 |          0 |    0.0000
+ DEBIT    | UNKNOWN | 9           |      56 |          0 |    0.0000
+ DEBIT    | UNKNOWN | ALL         |    1214 |          0 |    0.0000
+ DEBIT    | WEB     | 0           |     128 |          0 |    0.0000
+ DEBIT    | WEB     | 1           |      51 |          0 |    0.0000
+ DEBIT    | WEB     | 10          |     254 |          0 |    0.0000
+ DEBIT    | WEB     | 11          |     290 |          0 |    0.0000
+ DEBIT    | WEB     | 12          |     267 |          0 |    0.0000
+ DEBIT    | WEB     | 13          |     207 |          0 |    0.0000
+ DEBIT    | WEB     | 14          |     242 |          0 |    0.0000
+ DEBIT    | WEB     | 15          |     258 |          0 |    0.0000
+ DEBIT    | WEB     | 16          |     235 |          0 |    0.0000
+ DEBIT    | WEB     | 17          |     299 |          0 |    0.0000
+ DEBIT    | WEB     | 18          |     337 |          0 |    0.0000
+ DEBIT    | WEB     | 19          |     284 |          0 |    0.0000
+ DEBIT    | WEB     | 2           |       6 |          0 |    0.0000
+ DEBIT    | WEB     | 20          |     179 |          0 |    0.0000
+ DEBIT    | WEB     | 21          |     203 |          0 |    0.0000
+ DEBIT    | WEB     | 22          |     219 |          0 |    0.0000
+ DEBIT    | WEB     | 23          |     169 |          0 |    0.0000
+ DEBIT    | WEB     | 3           |       3 |          0 |    0.0000
+ DEBIT    | WEB     | 4           |       1 |          0 |    0.0000
+ DEBIT    | WEB     | 5           |       8 |          0 |    0.0000
+ DEBIT    | WEB     | 6           |      16 |          0 |    0.0000
+ DEBIT    | WEB     | 7           |      16 |          0 |    0.0000
+ DEBIT    | WEB     | 8           |     147 |          0 |    0.0000
+ DEBIT    | WEB     | 9           |     238 |          0 |    0.0000
+ DEBIT    | WEB     | ALL         |    4057 |          0 |    0.0000
+ PAYMENT  | AGENT   | 0           |    2910 |          0 |    0.0000
+ PAYMENT  | AGENT   | 1           |     847 |          0 |    0.0000
+ PAYMENT  | AGENT   | 10          |   27649 |          0 |    0.0000
+ PAYMENT  | AGENT   | 11          |   29588 |          0 |    0.0000
+ PAYMENT  | AGENT   | 12          |   28528 |          0 |    0.0000
+ PAYMENT  | AGENT   | 13          |   26939 |          0 |    0.0000
+ PAYMENT  | AGENT   | 14          |   25442 |          0 |    0.0000
+ PAYMENT  | AGENT   | 15          |   26900 |          0 |    0.0000
+ PAYMENT  | AGENT   | 16          |   26700 |          0 |    0.0000
+ PAYMENT  | AGENT   | 17          |   34416 |          0 |    0.0000
+ PAYMENT  | AGENT   | 18          |   38730 |          0 |    0.0000
+ PAYMENT  | AGENT   | 19          |   38009 |          0 |    0.0000
+ PAYMENT  | AGENT   | 2           |     142 |          0 |    0.0000
+ PAYMENT  | AGENT   | 20          |   20066 |          0 |    0.0000
+ PAYMENT  | AGENT   | 21          |   18209 |          0 |    0.0000
+ PAYMENT  | AGENT   | 22          |   15030 |          0 |    0.0000
+ PAYMENT  | AGENT   | 23          |    7805 |          0 |    0.0000
+ PAYMENT  | AGENT   | 3           |     100 |          0 |    0.0000
+ PAYMENT  | AGENT   | 4           |     130 |          0 |    0.0000
+ PAYMENT  | AGENT   | 5           |     384 |          0 |    0.0000
+ PAYMENT  | AGENT   | 6           |     912 |          0 |    0.0000
+ PAYMENT  | AGENT   | 7           |    2191 |          0 |    0.0000
+ PAYMENT  | AGENT   | 8           |   18889 |          0 |    0.0000
+ PAYMENT  | AGENT   | 9           |   26590 |          0 |    0.0000
+ PAYMENT  | AGENT   | ALL         |  417106 |          0 |    0.0000
+ PAYMENT  | ALL     | 0           |   15115 |          0 |    0.0000
+ PAYMENT  | ALL     | 1           |    4292 |          0 |    0.0000
+ PAYMENT  | ALL     | 10          |  143289 |          0 |    0.0000
+ PAYMENT  | ALL     | 11          |  152999 |          0 |    0.0000
+ PAYMENT  | ALL     | 12          |  147076 |          0 |    0.0000
+ PAYMENT  | ALL     | 13          |  139410 |          0 |    0.0000
+ PAYMENT  | ALL     | 14          |  131711 |          0 |    0.0000
+ PAYMENT  | ALL     | 15          |  138008 |          0 |    0.0000
+ PAYMENT  | ALL     | 16          |  136970 |          0 |    0.0000
+ PAYMENT  | ALL     | 17          |  178527 |          0 |    0.0000
+ PAYMENT  | ALL     | 18          |  199911 |          0 |    0.0000
+ PAYMENT  | ALL     | 19          |  193795 |          0 |    0.0000
+ PAYMENT  | ALL     | 2           |     752 |          0 |    0.0000
+ PAYMENT  | ALL     | 20          |  103149 |          0 |    0.0000
+ PAYMENT  | ALL     | 21          |   93692 |          0 |    0.0000
+ PAYMENT  | ALL     | 22          |   77345 |          0 |    0.0000
+ PAYMENT  | ALL     | 23          |   40556 |          0 |    0.0000
+ PAYMENT  | ALL     | 3           |     473 |          0 |    0.0000
+ PAYMENT  | ALL     | 4           |     678 |          0 |    0.0000
+ PAYMENT  | ALL     | 5           |    1856 |          0 |    0.0000
+ PAYMENT  | ALL     | 6           |    4905 |          0 |    0.0000
+ PAYMENT  | ALL     | 7           |   11288 |          0 |    0.0000
+ PAYMENT  | ALL     | 8           |   97587 |          0 |    0.0000
+ PAYMENT  | ALL     | 9           |  138111 |          0 |    0.0000
+ PAYMENT  | ALL     | ALL         | 2151495 |          0 |    0.0000
+ PAYMENT  | APP     | 0           |    7348 |          0 |    0.0000
+ PAYMENT  | APP     | 1           |    2095 |          0 |    0.0000
+ PAYMENT  | APP     | 10          |   69757 |          0 |    0.0000
+ PAYMENT  | APP     | 11          |   74007 |          0 |    0.0000
+ PAYMENT  | APP     | 12          |   71394 |          0 |    0.0000
+ PAYMENT  | APP     | 13          |   67772 |          0 |    0.0000
+ PAYMENT  | APP     | 14          |   64115 |          0 |    0.0000
+ PAYMENT  | APP     | 15          |   67087 |          0 |    0.0000
+ PAYMENT  | APP     | 16          |   66430 |          0 |    0.0000
+ PAYMENT  | APP     | 17          |   86674 |          0 |    0.0000
+ PAYMENT  | APP     | 18          |   96573 |          0 |    0.0000
+ PAYMENT  | APP     | 19          |   93645 |          0 |    0.0000
+ PAYMENT  | APP     | 2           |     370 |          0 |    0.0000
+ PAYMENT  | APP     | 20          |   49959 |          0 |    0.0000
+ PAYMENT  | APP     | 21          |   45255 |          0 |    0.0000
+ PAYMENT  | APP     | 22          |   37609 |          0 |    0.0000
+ PAYMENT  | APP     | 23          |   19721 |          0 |    0.0000
+ PAYMENT  | APP     | 3           |     217 |          0 |    0.0000
+ PAYMENT  | APP     | 4           |     340 |          0 |    0.0000
+ PAYMENT  | APP     | 5           |     899 |          0 |    0.0000
+ PAYMENT  | APP     | 6           |    2389 |          0 |    0.0000
+ PAYMENT  | APP     | 7           |    5535 |          0 |    0.0000
+ PAYMENT  | APP     | 8           |   47500 |          0 |    0.0000
+ PAYMENT  | APP     | 9           |   67309 |          0 |    0.0000
+ PAYMENT  | APP     | ALL         | 1044000 |          0 |    0.0000
+ PAYMENT  | ATM     | 0           |    2933 |          0 |    0.0000
+ PAYMENT  | ATM     | 1           |     837 |          0 |    0.0000
+ PAYMENT  | ATM     | 10          |   27776 |          0 |    0.0000
+ PAYMENT  | ATM     | 11          |   29872 |          0 |    0.0000
+ PAYMENT  | ATM     | 12          |   28579 |          0 |    0.0000
+ PAYMENT  | ATM     | 13          |   27059 |          0 |    0.0000
+ PAYMENT  | ATM     | 14          |   25470 |          0 |    0.0000
+ PAYMENT  | ATM     | 15          |   26562 |          0 |    0.0000
+ PAYMENT  | ATM     | 16          |   26436 |          0 |    0.0000
+ PAYMENT  | ATM     | 17          |   34569 |          0 |    0.0000
+ PAYMENT  | ATM     | 18          |   39113 |          0 |    0.0000
+ PAYMENT  | ATM     | 19          |   37290 |          0 |    0.0000
+ PAYMENT  | ATM     | 2           |     154 |          0 |    0.0000
+ PAYMENT  | ATM     | 20          |   19998 |          0 |    0.0000
+ PAYMENT  | ATM     | 21          |   18446 |          0 |    0.0000
+ PAYMENT  | ATM     | 22          |   14745 |          0 |    0.0000
+ PAYMENT  | ATM     | 23          |    7857 |          0 |    0.0000
+ PAYMENT  | ATM     | 3           |     103 |          0 |    0.0000
+ PAYMENT  | ATM     | 4           |     126 |          0 |    0.0000
+ PAYMENT  | ATM     | 5           |     349 |          0 |    0.0000
+ PAYMENT  | ATM     | 6           |     997 |          0 |    0.0000
+ PAYMENT  | ATM     | 7           |    2157 |          0 |    0.0000
+ PAYMENT  | ATM     | 8           |   18845 |          0 |    0.0000
+ PAYMENT  | ATM     | 9           |   26683 |          0 |    0.0000
+ PAYMENT  | ATM     | ALL         |  416956 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 0           |     429 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 1           |     120 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 10          |    4344 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 11          |    4618 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 12          |    4321 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 13          |    4064 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 14          |    4012 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 15          |    4190 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 16          |    4126 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 17          |    5463 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 18          |    6037 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 19          |    5910 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 2           |      16 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 20          |    3057 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 21          |    2766 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 22          |    2406 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 23          |    1265 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 3           |       8 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 4           |      26 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 5           |      52 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 6           |     144 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 7           |     317 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 8           |    2849 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | 9           |    4096 |          0 |    0.0000
+ PAYMENT  | UNKNOWN | ALL         |   64636 |          0 |    0.0000
+ PAYMENT  | WEB     | 0           |    1495 |          0 |    0.0000
+ PAYMENT  | WEB     | 1           |     393 |          0 |    0.0000
+ PAYMENT  | WEB     | 10          |   13763 |          0 |    0.0000
+ PAYMENT  | WEB     | 11          |   14914 |          0 |    0.0000
+ PAYMENT  | WEB     | 12          |   14254 |          0 |    0.0000
+ PAYMENT  | WEB     | 13          |   13576 |          0 |    0.0000
+ PAYMENT  | WEB     | 14          |   12672 |          0 |    0.0000
+ PAYMENT  | WEB     | 15          |   13269 |          0 |    0.0000
+ PAYMENT  | WEB     | 16          |   13278 |          0 |    0.0000
+ PAYMENT  | WEB     | 17          |   17405 |          0 |    0.0000
+ PAYMENT  | WEB     | 18          |   19458 |          0 |    0.0000
+ PAYMENT  | WEB     | 19          |   18941 |          0 |    0.0000
+ PAYMENT  | WEB     | 2           |      70 |          0 |    0.0000
+ PAYMENT  | WEB     | 20          |   10069 |          0 |    0.0000
+ PAYMENT  | WEB     | 21          |    9016 |          0 |    0.0000
+ PAYMENT  | WEB     | 22          |    7555 |          0 |    0.0000
+ PAYMENT  | WEB     | 23          |    3908 |          0 |    0.0000
+ PAYMENT  | WEB     | 3           |      45 |          0 |    0.0000
+ PAYMENT  | WEB     | 4           |      56 |          0 |    0.0000
+ PAYMENT  | WEB     | 5           |     172 |          0 |    0.0000
+ PAYMENT  | WEB     | 6           |     463 |          0 |    0.0000
+ PAYMENT  | WEB     | 7           |    1088 |          0 |    0.0000
+ PAYMENT  | WEB     | 8           |    9504 |          0 |    0.0000
+ PAYMENT  | WEB     | 9           |   13433 |          0 |    0.0000
+ PAYMENT  | WEB     | ALL         |  208797 |          0 |    0.0000
+ TRANSFER | AGENT   | 0           |     388 |         34 |    8.7629
+ TRANSFER | AGENT   | 1           |     130 |         39 |   30.0000
+ TRANSFER | AGENT   | 10          |    7328 |         31 |    0.4230
+ TRANSFER | AGENT   | 11          |    7850 |         27 |    0.3439
+ TRANSFER | AGENT   | 12          |    7794 |         36 |    0.4619
+ TRANSFER | AGENT   | 13          |    7219 |         23 |    0.3186
+ TRANSFER | AGENT   | 14          |    7009 |         31 |    0.4423
+ TRANSFER | AGENT   | 15          |    7681 |         34 |    0.4427
+ TRANSFER | AGENT   | 16          |    7072 |         33 |    0.4666
+ TRANSFER | AGENT   | 17          |    9000 |         40 |    0.4444
+ TRANSFER | AGENT   | 18          |    9792 |         32 |    0.3268
+ TRANSFER | AGENT   | 19          |    8326 |         33 |    0.3963
+ TRANSFER | AGENT   | 2           |      61 |         33 |   54.0984
+ TRANSFER | AGENT   | 20          |    3948 |         26 |    0.6586
+ TRANSFER | AGENT   | 21          |    3248 |         23 |    0.7081
+ TRANSFER | AGENT   | 22          |    2299 |         26 |    1.1309
+ TRANSFER | AGENT   | 23          |    1219 |         28 |    2.2970
+ TRANSFER | AGENT   | 3           |      42 |         21 |   50.0000
+ TRANSFER | AGENT   | 4           |      46 |         33 |   71.7391
+ TRANSFER | AGENT   | 5           |      71 |         33 |   46.4789
+ TRANSFER | AGENT   | 6           |     206 |         33 |   16.0194
+ TRANSFER | AGENT   | 7           |     536 |         29 |    5.4104
+ TRANSFER | AGENT   | 8           |    4849 |         37 |    0.7630
+ TRANSFER | AGENT   | 9           |    6980 |         34 |    0.4871
+ TRANSFER | AGENT   | ALL         |  103094 |        749 |    0.7265
+ TRANSFER | ALL     | 0           |    2107 |        178 |    8.4480
+ TRANSFER | ALL     | 1           |     666 |        186 |   27.9279
+ TRANSFER | ALL     | 10          |   37393 |        162 |    0.4332
+ TRANSFER | ALL     | 11          |   41173 |        168 |    0.4080
+ TRANSFER | ALL     | 12          |   40187 |        172 |    0.4280
+ TRANSFER | ALL     | 13          |   37789 |        175 |    0.4631
+ TRANSFER | ALL     | 14          |   36332 |        169 |    0.4652
+ TRANSFER | ALL     | 15          |   39263 |        172 |    0.4381
+ TRANSFER | ALL     | 16          |   36891 |        176 |    0.4771
+ TRANSFER | ALL     | 17          |   46566 |        170 |    0.3651
+ TRANSFER | ALL     | 18          |   50445 |        171 |    0.3390
+ TRANSFER | ALL     | 19          |   42533 |        170 |    0.3997
+ TRANSFER | ALL     | 2           |     348 |        163 |   46.8391
+ TRANSFER | ALL     | 20          |   20526 |        173 |    0.8428
+ TRANSFER | ALL     | 21          |   16790 |        175 |    1.0423
+ TRANSFER | ALL     | 22          |   11866 |        162 |    1.3652
+ TRANSFER | ALL     | 23          |    6217 |        150 |    2.4127
+ TRANSFER | ALL     | 3           |     235 |        137 |   58.2979
+ TRANSFER | ALL     | 4           |     259 |        183 |   70.6564
+ TRANSFER | ALL     | 5           |     387 |        179 |   46.2532
+ TRANSFER | ALL     | 6           |    1048 |        164 |   15.6489
+ TRANSFER | ALL     | 7           |    2643 |        184 |    6.9618
+ TRANSFER | ALL     | 8           |   25203 |        171 |    0.6785
+ TRANSFER | ALL     | 9           |   36042 |        187 |    0.5188
+ TRANSFER | ALL     | ALL         |  532909 |       4097 |    0.7688
+ TRANSFER | APP     | 0           |    1077 |         88 |    8.1708
+ TRANSFER | APP     | 1           |     317 |         90 |   28.3912
+ TRANSFER | APP     | 10          |   18282 |         78 |    0.4266
+ TRANSFER | APP     | 11          |   20064 |         84 |    0.4187
+ TRANSFER | APP     | 12          |   19441 |         75 |    0.3858
+ TRANSFER | APP     | 13          |   18576 |         88 |    0.4737
+ TRANSFER | APP     | 14          |   17539 |         86 |    0.4903
+ TRANSFER | APP     | 15          |   19066 |         85 |    0.4458
+ TRANSFER | APP     | 16          |   17850 |         87 |    0.4874
+ TRANSFER | APP     | 17          |   22709 |         89 |    0.3919
+ TRANSFER | APP     | 18          |   24494 |         88 |    0.3593
+ TRANSFER | APP     | 19          |   20601 |         87 |    0.4223
+ TRANSFER | APP     | 2           |     172 |         79 |   45.9302
+ TRANSFER | APP     | 20          |   10023 |         85 |    0.8480
+ TRANSFER | APP     | 21          |    8100 |         86 |    1.0617
+ TRANSFER | APP     | 22          |    5704 |         80 |    1.4025
+ TRANSFER | APP     | 23          |    2946 |         79 |    2.6816
+ TRANSFER | APP     | 3           |     114 |         67 |   58.7719
+ TRANSFER | APP     | 4           |     126 |         86 |   68.2540
+ TRANSFER | APP     | 5           |     191 |         92 |   48.1675
+ TRANSFER | APP     | 6           |     509 |         81 |   15.9136
+ TRANSFER | APP     | 7           |    1229 |         91 |    7.4044
+ TRANSFER | APP     | 8           |   12130 |         79 |    0.6513
+ TRANSFER | APP     | 9           |   17712 |         95 |    0.5364
+ TRANSFER | APP     | ALL         |  258972 |       2025 |    0.7819
+ TRANSFER | ATM     | 0           |     371 |         24 |    6.4690
+ TRANSFER | ATM     | 1           |     134 |         34 |   25.3731
+ TRANSFER | ATM     | 10          |    7079 |         29 |    0.4097
+ TRANSFER | ATM     | 11          |    7952 |         31 |    0.3898
+ TRANSFER | ATM     | 12          |    7837 |         33 |    0.4211
+ TRANSFER | ATM     | 13          |    7160 |         37 |    0.5168
+ TRANSFER | ATM     | 14          |    7085 |         31 |    0.4375
+ TRANSFER | ATM     | 15          |    7537 |         27 |    0.3582
+ TRANSFER | ATM     | 16          |    7255 |         40 |    0.5513
+ TRANSFER | ATM     | 17          |    8976 |         27 |    0.3008
+ TRANSFER | ATM     | 18          |    9665 |         35 |    0.3621
+ TRANSFER | ATM     | 19          |    8245 |         29 |    0.3517
+ TRANSFER | ATM     | 2           |      68 |         29 |   42.6471
+ TRANSFER | ATM     | 20          |    3892 |         40 |    1.0277
+ TRANSFER | ATM     | 21          |    3313 |         42 |    1.2677
+ TRANSFER | ATM     | 22          |    2302 |         29 |    1.2598
+ TRANSFER | ATM     | 23          |    1252 |         32 |    2.5559
+ TRANSFER | ATM     | 3           |      50 |         31 |   62.0000
+ TRANSFER | ATM     | 4           |      60 |         45 |   75.0000
+ TRANSFER | ATM     | 5           |      73 |         32 |   43.8356
+ TRANSFER | ATM     | 6           |     209 |         37 |   17.7033
+ TRANSFER | ATM     | 7           |     516 |         30 |    5.8140
+ TRANSFER | ATM     | 8           |    4968 |         34 |    0.6844
+ TRANSFER | ATM     | 9           |    6811 |         36 |    0.5286
+ TRANSFER | ATM     | ALL         |  102810 |        794 |    0.7723
+ TRANSFER | UNKNOWN | 0           |      80 |          8 |   10.0000
+ TRANSFER | UNKNOWN | 1           |      20 |          6 |   30.0000
+ TRANSFER | UNKNOWN | 10          |    1092 |          9 |    0.8242
+ TRANSFER | UNKNOWN | 11          |    1251 |          7 |    0.5596
+ TRANSFER | UNKNOWN | 12          |    1214 |          5 |    0.4119
+ TRANSFER | UNKNOWN | 13          |    1178 |          6 |    0.5093
+ TRANSFER | UNKNOWN | 14          |    1074 |          6 |    0.5587
+ TRANSFER | UNKNOWN | 15          |    1149 |          7 |    0.6092
+ TRANSFER | UNKNOWN | 16          |    1127 |          1 |    0.0887
+ TRANSFER | UNKNOWN | 17          |    1406 |          2 |    0.1422
+ TRANSFER | UNKNOWN | 18          |    1579 |          4 |    0.2533
+ TRANSFER | UNKNOWN | 19          |    1256 |          6 |    0.4777
+ TRANSFER | UNKNOWN | 2           |       8 |          4 |   50.0000
+ TRANSFER | UNKNOWN | 20          |     671 |          1 |    0.1490
+ TRANSFER | UNKNOWN | 21          |     512 |          5 |    0.9766
+ TRANSFER | UNKNOWN | 22          |     364 |          7 |    1.9231
+ TRANSFER | UNKNOWN | 23          |     202 |          2 |    0.9901
+ TRANSFER | UNKNOWN | 3           |       6 |          4 |   66.6667
+ TRANSFER | UNKNOWN | 4           |       6 |          5 |   83.3333
+ TRANSFER | UNKNOWN | 5           |      15 |          6 |   40.0000
+ TRANSFER | UNKNOWN | 6           |      26 |          4 |   15.3846
+ TRANSFER | UNKNOWN | 7           |     102 |         13 |   12.7451
+ TRANSFER | UNKNOWN | 8           |     789 |          3 |    0.3802
+ TRANSFER | UNKNOWN | 9           |    1059 |          5 |    0.4721
+ TRANSFER | UNKNOWN | ALL         |   16186 |        126 |    0.7785
+ TRANSFER | WEB     | 0           |     191 |         24 |   12.5654
+ TRANSFER | WEB     | 1           |      65 |         17 |   26.1538
+ TRANSFER | WEB     | 10          |    3612 |         15 |    0.4153
+ TRANSFER | WEB     | 11          |    4056 |         19 |    0.4684
+ TRANSFER | WEB     | 12          |    3901 |         23 |    0.5896
+ TRANSFER | WEB     | 13          |    3656 |         21 |    0.5744
+ TRANSFER | WEB     | 14          |    3625 |         15 |    0.4138
+ TRANSFER | WEB     | 15          |    3830 |         19 |    0.4961
+ TRANSFER | WEB     | 16          |    3587 |         15 |    0.4182
+ TRANSFER | WEB     | 17          |    4475 |         12 |    0.2682
+ TRANSFER | WEB     | 18          |    4915 |         12 |    0.2442
+ TRANSFER | WEB     | 19          |    4105 |         15 |    0.3654
+ TRANSFER | WEB     | 2           |      39 |         18 |   46.1538
+ TRANSFER | WEB     | 20          |    1992 |         21 |    1.0542
+ TRANSFER | WEB     | 21          |    1617 |         19 |    1.1750
+ TRANSFER | WEB     | 22          |    1197 |         20 |    1.6708
+ TRANSFER | WEB     | 23          |     598 |          9 |    1.5050
+ TRANSFER | WEB     | 3           |      23 |         14 |   60.8696
+ TRANSFER | WEB     | 4           |      21 |         14 |   66.6667
+ TRANSFER | WEB     | 5           |      37 |         16 |   43.2432
+ TRANSFER | WEB     | 6           |      98 |          9 |    9.1837
+ TRANSFER | WEB     | 7           |     260 |         21 |    8.0769
+ TRANSFER | WEB     | 8           |    2467 |         18 |    0.7296
+ TRANSFER | WEB     | 9           |    3480 |         17 |    0.4885
+ TRANSFER | WEB     | ALL         |   51847 |        403 |    0.7773
+(897 rows)
+
+Time: 5528.542 ms (00:05.529)
+=== Q2 Fraud analyst: 6-hour rolling fraud rate per branch, last 48 hours ===
+ branch_id | step | txns_6h | fraud_6h | fraud_pct_6h 
+-----------+------+---------+----------+--------------
+       247 |  704 |       4 |        4 |      100.000
+       247 |  701 |       3 |        3 |      100.000
+        63 |  722 |       6 |        3 |       50.000
+       247 |  705 |       8 |        3 |       37.500
+         6 |  743 |       2 |        2 |      100.000
+        14 |  741 |       2 |        2 |      100.000
+        18 |  698 |       2 |        2 |      100.000
+        34 |  724 |       2 |        2 |      100.000
+        40 |  741 |       2 |        2 |      100.000
+        59 |  742 |       2 |        2 |      100.000
+        89 |  742 |       2 |        2 |      100.000
+        95 |  731 |       2 |        2 |      100.000
+        95 |  736 |       2 |        2 |      100.000
+       100 |  728 |       2 |        2 |      100.000
+       109 |  736 |       2 |        2 |      100.000
+       119 |  739 |       2 |        2 |      100.000
+       124 |  733 |       2 |        2 |      100.000
+       184 |  727 |       2 |        2 |      100.000
+       190 |  734 |       2 |        2 |      100.000
+       223 |  726 |       2 |        2 |      100.000
+       229 |  726 |       2 |        2 |      100.000
+       247 |  700 |       2 |        2 |      100.000
+       259 |  699 |       2 |        2 |      100.000
+       269 |  732 |       2 |        2 |      100.000
+       286 |  731 |       2 |        2 |      100.000
+       290 |  738 |       2 |        2 |      100.000
+       295 |  737 |       2 |        2 |      100.000
+       304 |  730 |       2 |        2 |      100.000
+       306 |  704 |       2 |        2 |      100.000
+       318 |  726 |       2 |        2 |      100.000
+       329 |  703 |       2 |        2 |      100.000
+       329 |  733 |       2 |        2 |      100.000
+       342 |  724 |       2 |        2 |      100.000
+       409 |  736 |       2 |        2 |      100.000
+       430 |  741 |       2 |        2 |      100.000
+       448 |  703 |       2 |        2 |      100.000
+       456 |  730 |       2 |        2 |      100.000
+       470 |  731 |       2 |        2 |      100.000
+       484 |  724 |       2 |        2 |      100.000
+       486 |  741 |       2 |        2 |      100.000
+       495 |  704 |       2 |        2 |      100.000
+       498 |  739 |       2 |        2 |      100.000
+        35 |  718 |       3 |        2 |       66.667
+       351 |  699 |       3 |        2 |       66.667
+        28 |  705 |       4 |        2 |       50.000
+       216 |  722 |       4 |        2 |       50.000
+        68 |  707 |       5 |        2 |       40.000
+       326 |  717 |       5 |        2 |       40.000
+        34 |  719 |       6 |        2 |       33.333
+        57 |  721 |       6 |        2 |       33.333
+(50 rows)
+
+Time: 146.666 ms
+=== Q3 Compliance officer: top 10 branches by fraud amount per week ===
+ week_start | rnk |  region   | branch_name | fraud_txns | fraud_amount | region_fraud_amount 
+------------+-----+-----------+-------------+------------+--------------+---------------------
+ 2025-12-01 |   1 | East      | Branch 212  |          8 |  27190191.30 |        502221242.66
+ 2025-12-01 |   2 | Northeast | Branch 180  |         10 |  22033090.48 |        368457420.68
+ 2025-12-01 |   3 | Bangkok   | Branch 313  |          6 |  21753815.55 |        422249133.17
+ 2025-12-01 |   4 | South     | Branch 125  |          5 |  21253447.88 |        329108230.57
+ 2025-12-01 |   5 | East      | Branch 370  |         12 |  21200178.13 |        502221242.66
+ 2025-12-01 |   6 | Central   | Branch 469  |          5 |  20371740.20 |        424418848.59
+ 2025-12-01 |   7 | South     | Branch 037  |         12 |  19543929.06 |        329108230.57
+ 2025-12-01 |   8 | East      | Branch 173  |         10 |  18667006.25 |        502221242.66
+ 2025-12-01 |   9 | South     | Branch 093  |          5 |  18578987.22 |        329108230.57
+ 2025-12-01 |  10 | East      | Branch 002  |          5 |  18300909.17 |        502221242.66
+ 2025-12-08 |   1 | Northeast | Branch 242  |          5 |  32361273.04 |        458493390.04
+ 2025-12-08 |   2 | North     | Branch 425  |          5 |  28303681.35 |        507859823.86
+ 2025-12-08 |   3 | Central   | Branch 349  |          6 |  24224074.14 |        442156856.54
+ 2025-12-08 |   4 | South     | Branch 038  |          5 |  23986840.23 |        326915713.41
+ 2025-12-08 |   5 | Central   | Branch 412  |          8 |  23789215.84 |        442156856.54
+ 2025-12-08 |   6 | North     | Branch 022  |          9 |  22282305.02 |        507859823.86
+ 2025-12-08 |   7 | Bangkok   | Branch 443  |          6 |  22156637.74 |        464369127.38
+ 2025-12-08 |   8 | Northeast | Branch 406  |          4 |  21953190.32 |        458493390.04
+ 2025-12-08 |   9 | Northeast | Branch 156  |          7 |  21937302.26 |        458493390.04
+ 2025-12-08 |  10 | Bangkok   | Branch 457  |          7 |  21866223.07 |        464369127.38
+ 2025-12-15 |   1 | Northeast | Branch 458  |          7 |  32406484.28 |        521987150.26
+ 2025-12-15 |   2 | Central   | Branch 380  |          4 |  29830781.13 |        487147068.18
+ 2025-12-15 |   3 | Bangkok   | Branch 463  |          5 |  27302902.53 |        608808451.53
+ 2025-12-15 |   4 | Northeast | Branch 237  |          6 |  27164384.23 |        521987150.26
+ 2025-12-15 |   5 | Northeast | Branch 331  |         10 |  26647876.19 |        521987150.26
+ 2025-12-15 |   6 | Central   | Branch 052  |          6 |  26588577.32 |        487147068.18
+ 2025-12-15 |   7 | North     | Branch 073  |          3 |  25658123.36 |        466925683.90
+ 2025-12-15 |   8 | Northeast | Branch 255  |          7 |  25331983.16 |        521987150.26
+ 2025-12-15 |   9 | North     | Branch 435  |          5 |  24417826.91 |        466925683.90
+ 2025-12-15 |  10 | East      | Branch 410  |          5 |  24082273.61 |        516210670.23
+ 2025-12-22 |   1 | Bangkok   | Branch 074  |          5 |  31486165.38 |        432843228.40
+ 2025-12-22 |   2 | Northeast | Branch 266  |          9 |  31280724.76 |        386621443.20
+ 2025-12-22 |   3 | Central   | Branch 055  |          7 |  31078542.45 |        366154213.12
+ 2025-12-22 |   4 | South     | Branch 421  |          7 |  28426361.48 |        420698059.83
+ 2025-12-22 |   5 | Central   | Branch 315  |          6 |  22278897.75 |        366154213.12
+ 2025-12-22 |   6 | Northeast | Branch 079  |          5 |  22274042.06 |        386621443.20
+ 2025-12-22 |   7 | East      | Branch 317  |          7 |  22072648.92 |        391988108.82
+ 2025-12-22 |   8 | Bangkok   | Branch 313  |          8 |  22053028.88 |        432843228.40
+ 2025-12-22 |   9 | Northeast | Branch 494  |          9 |  20857245.36 |        386621443.20
+ 2025-12-22 |  10 | South     | Branch 347  |          4 |  20616135.64 |        420698059.83
+ 2025-12-29 |   1 | South     | Branch 361  |          2 |  20000000.00 |        270218684.62
+ 2025-12-29 |   2 | North     | Branch 053  |          4 |  19962054.88 |        241843564.27
+ 2025-12-29 |   3 | Northeast | Branch 159  |          4 |  18659321.33 |        218736479.62
+ 2025-12-29 |   4 | Central   | Branch 315  |          4 |  18647176.36 |        263649119.46
+ 2025-12-29 |   5 | Central   | Branch 326  |          3 |  16631990.19 |        263649119.46
+ 2025-12-29 |   6 | Central   | Branch 242  |          3 |  16507038.43 |        263649119.46
+ 2025-12-29 |   7 | Bangkok   | Branch 045  |          2 |  16377401.20 |        246177222.80
+ 2025-12-29 |   8 | Northeast | Branch 309  |          2 |  16219566.63 |        218736479.62
+ 2025-12-29 |   9 | Northeast | Branch 464  |          3 |  15603160.95 |        218736479.62
+ 2025-12-29 |  10 | North     | Branch 107  |          4 |  14324439.13 |        241843564.27
+(50 rows)
+
+Time: 233.090 ms
+=== Q4 Compliance officer: platform flag precision/recall by week and type ===
+ week_start | type_name | tp | fp | fn  | precision_pct | recall_pct | cum_caught | cum_missed 
+------------+-----------+----+----+-----+---------------+------------+------------+------------
+ 2025-12-01 | CASH_IN   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-08 | CASH_IN   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-15 | CASH_IN   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-22 | CASH_IN   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-29 | CASH_IN   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-01 | CASH_OUT  |  0 |  0 | 959 |               |       0.00 |          0 |        959
+ 2025-12-08 | CASH_OUT  |  0 |  0 | 934 |               |       0.00 |          0 |       1893
+ 2025-12-15 | CASH_OUT  |  0 |  0 | 927 |               |       0.00 |          0 |       2820
+ 2025-12-22 | CASH_OUT  |  0 |  0 | 896 |               |       0.00 |          0 |       3716
+ 2025-12-29 | CASH_OUT  |  0 |  0 | 400 |               |       0.00 |          0 |       4116
+ 2025-12-01 | DEBIT     |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-08 | DEBIT     |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-15 | DEBIT     |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-22 | DEBIT     |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-29 | DEBIT     |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-01 | PAYMENT   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-08 | PAYMENT   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-15 | PAYMENT   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-22 | PAYMENT   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-29 | PAYMENT   |  0 |  0 |   0 |               |            |          0 |          0
+ 2025-12-01 | TRANSFER  |  0 |  0 | 945 |               |       0.00 |          0 |        945
+ 2025-12-08 | TRANSFER  |  3 |  0 | 926 |        100.00 |       0.32 |          3 |       1871
+ 2025-12-15 | TRANSFER  |  3 |  0 | 924 |        100.00 |       0.32 |          6 |       2795
+ 2025-12-22 | TRANSFER  |  6 |  0 | 890 |        100.00 |       0.67 |         12 |       3685
+ 2025-12-29 | TRANSFER  |  4 |  0 | 396 |        100.00 |       1.00 |         16 |       4081
+(25 rows)
+
+Time: 689.052 ms
+=== Q5 Risk manager: fraud rate by time of day, with lift vs the type average ===
+ type_name | period_of_day |  txns   | fraud | fraud_pct | lift_vs_type_avg 
+-----------+---------------+---------+-------+-----------+------------------
+ CASH_OUT  | night         |    6753 |  1028 |   15.2229 |            82.75
+ CASH_OUT  | morning       |  593195 |  1039 |    0.1752 |             0.95
+ CASH_OUT  | afternoon     | 1038769 |  1047 |    0.1008 |             0.55
+ CASH_OUT  | evening       |  598783 |  1002 |    0.1673 |             0.91
+ TRANSFER  | night         |    4002 |  1026 |   25.6372 |            33.35
+ TRANSFER  | morning       |  143502 |  1036 |    0.7219 |             0.94
+ TRANSFER  | afternoon     |  237028 |  1034 |    0.4362 |             0.57
+ TRANSFER  | evening       |  148377 |  1001 |    0.6746 |             0.88
+(8 rows)
+
+Time: 390.907 ms

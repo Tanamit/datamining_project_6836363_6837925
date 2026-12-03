@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กระบวนการทำโปรเจกต์ ITCS544: Fraud Detection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F3F6F8;
+    --panel: #FFFFFF;
+    --ink: #16252F;
+    --ink-2: #4A5B68;
+    --line: #C9D4DB;
+    --flow: #0E6B8C;
+    --done: #2F7D5C;
+    --doing: #B06F0E;
+    --todo: #6F7E8A;
+    --alert: #B4432F;
+    --soft: #E8EEF2;
+    --font: "IBM Plex Sans Thai", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0F1A21;
+      --panel: #162630;
+      --ink: #E6EEF2;
+      --ink-2: #A2B3BE;
+      --line: #2B3F4B;
+      --flow: #5CB8D6;
+      --done: #5DB892;
+      --doing: #E0A94A;
+      --todo: #8A99A5;
+      --alert: #E2806C;
+      --soft: #1B2F3B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0F1A21;
+    --panel: #162630;
+    --ink: #E6EEF2;
+    --ink-2: #A2B3BE;
+    --line: #2B3F4B;
+    --flow: #5CB8D6;
+    --done: #5DB892;
+    --doing: #E0A94A;
+    --todo: #8A99A5;
+    --alert: #E2806C;
+    --soft: #1B2F3B;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.75;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 72px; }
+
+  /* Header */
+  h1 { font-size: clamp(1.7rem, 4.6vw, 2.5rem); line-height: 1.3; margin: 0 0 12px; font-weight: 700; letter-spacing: -0.01em; }
+  .lede { max-width: 62ch; color: var(--ink-2); margin: 0 0 8px; }
+  .analogy { max-width: 62ch; margin: 18px 0 0; padding: 14px 18px; border-left: 4px solid var(--flow); background: var(--panel); }
+  .analogy strong { color: var(--flow); }
+
+  /* Deadline strip */
+  .deadline { margin: 28px 0 0; padding: 14px 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; max-width: 62ch; }
+  .deadline b { color: var(--alert); }
+
+  /* Progress segments */
+  .overview { margin: 32px 0 8px; }
+  .segments { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0; }
+  .segments li { flex: 1; }
+  .segments a {
+    display: flex; align-items: center; justify-content: center;
+    height: 44px; border-radius: 4px; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+    color: #fff; background: var(--done);
+    transform-origin: left center;
+    animation: grow 0.5s ease-out both;
+  }
+  .segments li:nth-child(1) a { animation-delay: 0.05s; }
+  .segments li:nth-child(2) a { animation-delay: 0.15s; }
+  .segments li:nth-child(3) a { animation-delay: 0.25s; }
+  .segments li:nth-child(4) a { animation-delay: 0.35s; }
+  .segments li:nth-child(5) a { animation-delay: 0.45s; }
+  .segments li:nth-child(6) a { animation-delay: 0.55s; }
+  .segments li:nth-child(7) a { animation-delay: 0.65s; }
+  .segments li:nth-child(8) a { animation-delay: 0.75s; }
+  .segments a.doing { background: var(--panel); color: var(--doing); border: 3px solid var(--doing); }
+  .segments a.todo { background: transparent; color: var(--todo); border: 2px dashed var(--todo); }
+  .segments a:focus-visible, summary:focus-visible, button:focus-visible { outline: 3px solid var(--flow); outline-offset: 2px; }
+  @keyframes grow { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .sw { display: inline-block; width: 26px; height: 12px; border-radius: 3px; }
+  .sw.done { background: var(--done); }
+  .sw.doing { border: 3px solid var(--doing); background: var(--panel); }
+  .sw.todo { border: 2px dashed var(--todo); }
+
+  .controls { display: flex; gap: 10px; margin: 28px 0 8px; flex-wrap: wrap; }
+  .controls button {
+    font: inherit; font-size: 0.95rem; padding: 6px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  }
+  .controls button:hover { border-color: var(--flow); }
+
+  /* Steps with a rail */
+  ol.steps { list-style: none; margin: 16px 0 0; padding: 0; }
+  li.step { position: relative; padding: 0 0 26px 64px; }
+  li.step::before {
+    content: ""; position: absolute; left: 18px; top: 44px; bottom: 0;
+    border-left: 3px solid var(--done);
+  }
+  li.step.doing::before { border-left-color: var(--doing); }
+  li.step.todo::before { border-left: 3px dashed var(--todo); }
+  li.step:last-child::before { display: none; }
+  .marker {
+    position: absolute; left: 0; top: 6px; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem;
+    background: var(--done); color: #fff; border: 3px solid var(--done);
+  }
+  .doing .marker { background: var(--panel); color: var(--doing); border-color: var(--doing); box-shadow: 0 0 0 4px color-mix(in srgb, var(--doing) 22%, transparent); }
+  .todo .marker { background: var(--paper); color: var(--todo); border: 3px dashed var(--todo); }
+
+  details.step-box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  details.step-box[open] { border-color: var(--flow); }
+  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto 22px; gap: 4px 14px; align-items: center; padding: 14px 18px; }
+  summary::-webkit-details-marker { display: none; }
+  .t { font-weight: 600; font-size: 1.12rem; line-height: 1.45; }
+  .s { grid-column: 1 / 2; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; }
+  .badge { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 0.85rem; font-weight: 600; padding: 2px 12px; border-radius: 999px; white-space: nowrap; }
+  .done .badge { color: var(--done); border: 1.5px solid var(--done); }
+  .doing .badge { color: var(--doing); border: 1.5px solid var(--doing); }
+  .todo .badge { color: var(--todo); border: 1.5px dashed var(--todo); }
+  .chev { grid-row: 1 / 3; grid-column: 3; width: 10px; height: 10px; border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2); transform: rotate(45deg); transition: transform 0.15s; justify-self: center; }
+  details[open] .chev { transform: rotate(-135deg); }
+
+  .body { padding: 4px 18px 20px; border-top: 1px solid var(--line); }
+  .body h4 { margin: 20px 0 4px; font-size: 1rem; font-weight: 700; }
+  .body p, .body li { max-width: 66ch; }
+  .body p { margin: 4px 0; }
+  .body ul { margin: 4px 0; padding-left: 1.3em; }
+  .body li { margin: 3px 0; }
+  .metaphor { margin: 16px 0 0; padding: 10px 14px; background: var(--soft); border-radius: 4px; }
+  .where { margin: 18px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--ink-2); font-size: 0.95rem; }
+  .where b { color: var(--ink); }
+  .flag { color: var(--alert); font-weight: 600; }
+
+  pre { margin: 8px 0; padding: 12px 14px; overflow-x: auto; background: var(--soft); border-radius: 4px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.55; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .tablewrap { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.5; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; white-space: nowrap; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bad { color: var(--alert); font-weight: 600; }
+
+  /* Mismatch bars */
+  .bars { margin: 8px 0; max-width: 66ch; }
+  .bar { display: grid; grid-template-columns: 92px 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-size: 0.92rem; }
+  .bar .track { height: 14px; background: var(--soft); border-radius: 3px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--alert); }
+  .bar .v { text-align: right; font-variant-numeric: tabular-nums; }
+
+  figure { margin: 10px 0; }
+  figure svg { width: 100%; height: auto; max-width: 560px; display: block; }
+  figcaption { color: var(--ink-2); font-size: 0.9rem; margin-top: 4px; }
+
+  /* Glossary */
+  h2 { font-size: 1.4rem; margin: 52px 0 6px; }
+  dl.gloss { margin: 8px 0 0; max-width: 66ch; }
+  dl.gloss dt { font-weight: 700; margin-top: 14px; }
+  dl.gloss dd { margin: 0; color: var(--ink-2); }
+  .foot { margin-top: 44px; color: var(--ink-2); font-size: 0.9rem; max-width: 66ch; }
+
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    li.step { padding-left: 52px; }
+    li.step::before { left: 14px; top: 38px; }
+    .marker { width: 32px; height: 32px; font-size: 0.95rem; top: 8px; }
+    summary { grid-template-columns: 1fr 20px; padding: 12px 14px; }
+    .badge { grid-row: 2; grid-column: 1; justify-self: start; margin-top: 6px; }
+    .s { grid-row: 3; grid-column: 1 / 2; }
+    .chev { grid-row: 1; grid-column: 2; }
+    .body { padding: 4px 14px 18px; }
+    .bar { grid-template-columns: 76px 1fr 54px; }
+    .segments { gap: 4px; }
+    .segments a { height: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .segments a { animation: none; }
+    html { scroll-behavior: auto; }
+    .chev { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>กระบวนการทำโปรเจกต์ Fraud Detection ตั้งแต่ไฟล์ดิบถึงโมเดล</h1>
+    <p class="lede">ITCS544 Data Mining and Data Warehousing บนข้อมูล PaySim 6,362,620 ธุรกรรม หน้านี้แสดงแต่ละขั้นว่าทำอะไร ทำไมต้องทำ และตอนนี้เราอยู่ตรงไหน</p>
+    <p class="analogy"><strong>ภาพรวมแบบง่าย:</strong> ลองนึกว่าเรารับงานจัดการลังใบเสร็จ 6.36 ล้านใบ ใบเสร็จหนึ่งใบคือธุรกรรมหนึ่งรายการ และมีบางใบเป็นการโกง เราต้องจัดลังนี้ให้ถามคำถามได้เร็ว แล้วสอนคอมพิวเตอร์ให้จับใบที่โกงเอง</p>
+    <p class="deadline" id="deadline">Progress Report ส่ง <b>วันอังคารที่ 13 ต.ค. 2026</b> ต้องมี warehouse ที่ใช้งานได้ ETL ที่รันได้ ERD และ benchmark query 5 ข้อ พร้อม live demo ส่วน mining ในรอบนี้ต้องการแค่ผลเบื้องต้น</p>
+  </header>
+
+  <section class="overview" aria-label="ภาพรวมสถานะ">
+    <ol class="segments">
+      <li><a href="#step-1" class="done" data-target="step-1" title="ขั้น 1: ข้อมูลดิบ">1</a></li>
+      <li><a href="#step-2" class="doing" data-target="step-2" title="ขั้น 2: โหลดและสำรวจ">2</a></li>
+      <li><a href="#step-3" class="todo" data-target="step-3" title="ขั้น 3: เพิ่มข้อมูลหลายแหล่ง">3</a></li>
+      <li><a href="#step-4" class="todo" data-target="step-4" title="ขั้น 4: ETL">4</a></li>
+      <li><a href="#step-5" class="todo" data-target="step-5" title="ขั้น 5: Warehouse">5</a></li>
+      <li><a href="#step-6" class="todo" data-target="step-6" title="ขั้น 6: OLAP และ benchmark">6</a></li>
+      <li><a href="#step-7" class="todo" data-target="step-7" title="ขั้น 7: Data mining">7</a></li>
+      <li><a href="#step-8" class="todo" data-target="step-8" title="ขั้น 8: รายงานและ demo">8</a></li>
+    </ol>
+    <div class="legend">
+      <span><i class="sw done"></i>เสร็จแล้ว</span>
+      <span><i class="sw doing"></i>กำลังทำ</span>
+      <span><i class="sw todo"></i>ยังไม่ได้ทำ</span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button type="button" id="openAll">เปิดทุกขั้น</button>
+    <button type="button" id="closeAll">ปิดทุกขั้น</button>
+  </div>
+
+  <ol class="steps">
+
+    <!-- STEP 1 -->
+    <li class="step done" id="step-1">
+      <span class="marker" aria-hidden="true">1</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">ข้อมูลดิบ: ไฟล์ PaySim</span>
+          <span class="badge">เสร็จแล้ว</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">ไฟล์ CSV ที่ยังไม่ถูกแตะ 6,362,620 แถว 11 คอลัมน์</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>ดาวน์โหลดไฟล์จาก Kaggle (<code>ealaxi/paysim1</code>) วางในโฟลเดอร์ <code>data</code> ขนาดประมาณ 470 MB หนึ่งแถวคือธุรกรรมหนึ่งรายการ เช่น</p>
+          <div class="tablewrap">
+            <table>
+              <tr><th>step</th><th>type</th><th class="num">amount</th><th>nameOrig</th><th class="num">oldbalanceOrg</th><th class="num">newbalanceOrig</th><th>nameDest</th><th>isFraud</th></tr>
+              <tr><td>1</td><td>PAYMENT</td><td class="num">9839.64</td><td>C1231006815</td><td class="num">170136.00</td><td class="num">160296.36</td><td>M1979787155</td><td>0</td></tr>
+              <tr><td>1</td><td>PAYMENT</td><td class="num">1864.28</td><td>C1666544295</td><td class="num">21249.00</td><td class="num">19384.72</td><td>M2044282225</td><td>0</td></tr>
+              <tr><td>1</td><td>TRANSFER</td><td class="num">181.00</td><td>C1305486145</td><td class="num">181.00</td><td class="num">0.00</td><td>C553264065</td><td class="bad">1</td></tr>
+            </table>
+          </div>
+          <p>แถวที่ 3 โอนเงินจนบัญชีต้นทางเหลือศูนย์ และถูกระบุว่าเป็นการโกง คอลัมน์ <code>step</code> นับเป็นชั่วโมง ตั้งแต่ 1 ถึง 743 (ประมาณ 31 วัน) คอลัมน์ <code>isFraud</code> คือ "เฉลย" ที่โมเดลจะเรียนรู้</p>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> ลังใบเสร็จที่ยังไม่ได้แกะ</p>
+          <h4>ทำไมต้องเก็บไว้ไม่แก้</h4>
+          <p>เก็บต้นฉบับไว้เทียบ เพราะโจทย์ให้รายงานคุณภาพข้อมูลก่อนและหลังทำความสะอาด ถ้าแก้ทับต้นฉบับ เราจะไม่รู้ว่าก่อนหน้านั้นเป็นอย่างไร</p>
+          <p class="where"><b>ในรายงาน:</b> หัวข้อ Data Acquisition and Audit (แหล่งที่มา ขนาด ปัญหาคุณภาพ ข้อควรระวังเรื่องความเป็นส่วนตัว)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 2 -->
+    <li class="step doing" id="step-2">
+      <span class="marker" aria-hidden="true">2</span>
+      <details class="step-box" open>
+        <summary>
+          <span class="t">โหลดเข้า Postgres และสำรวจข้อมูล</span>
+          <span class="badge">กำลังทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">ตารางพักดิบ <code>paysim_raw</code> และผลสำรวจชุดแรก</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>ตั้ง PostgreSQL 16 ใน Docker บนเครื่องตัวเอง สร้างตาราง <code>paysim_raw</code> แล้วโหลดข้อมูลครบ 6,362,620 แถว จากนั้นรัน query สำรวจ เพื่อดูว่าข้อมูลมีอะไรและมีปัญหาตรงไหน</p>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> แกะลังมากองบนโต๊ะ ดูก่อนว่ามีอะไรบ้างก่อนเริ่มจัดระเบียบ</p>
+          <h4>ทำไมใช้ Docker และทำไมตารางนี้ไม่มี primary key</h4>
+          <p>Docker ทำให้ใครรันไฟล์ <code>docker-compose.yml</code> ก็ได้ระบบเหมือนกัน demo จึงไม่พังเพราะเครื่องต่างกัน ส่วนตารางดิบตั้งใจไม่ใส่ primary key หรือเงื่อนไขใดๆ เพื่อรับข้อมูลเข้ามาตามจริง ถ้ามีข้อมูลผิดปกติ เราอยากรู้และนับได้ ไม่อยากให้การโหลดล้มทั้งก้อนหรือแถวหายไปเงียบๆ</p>
+          <h4>สิ่งที่สำรวจพบแล้ว</h4>
+          <ul>
+            <li>fraud มีแค่ 8,213 แถว (ประมาณ 0.13%) และอยู่ใน TRANSFER กับ CASH_OUT เท่านั้น อัตรา fraud ของ TRANSFER คือ 0.7688% ส่วน CASH_OUT คือ 0.1840%</li>
+            <li>flag <code>isFlaggedFraud</code> ของระบบเดิมจับ fraud ได้แค่ 16 จาก 8,213 แถว จึงอ่อนเกินกว่าจะใช้เป็น baseline</li>
+            <li>คู่ <code>(nameorig, step)</code> ไม่ซ้ำกันไม่ได้ (น้อยกว่าจำนวนแถวอยู่ 47) แต่แถวที่ชนกันเป็นธุรกรรมคนละรายการ จึงห้ามลบ และต้องสร้าง <code>txn_id</code> เป็นรหัสธุรกรรม</li>
+            <li>ยอดปลายทางของ merchant (ขึ้นต้น M) เป็น 0 ทุกแถว (2,151,495 แถว) แต่บัญชีลูกค้าก็มียอดปลายทางเป็น 0 ถึง 165,787 แถว สองกรณีนี้ต้องจัดการต่างกัน</li>
+          </ul>
+          <h4>ข้อมูลสะอาดที่รูปแบบ แต่ไม่ใช่ตรรกะ</h4>
+          <p>เมื่อตรวจว่า "ยอดเดิม บวกหรือลบจำนวนเงิน ต้องเท่ากับยอดใหม่" พบแถวที่ไม่ตรงเป็นสัดส่วนนี้ของแต่ละ type ผลนี้คือเหตุผลที่ ETL มีงานให้ทำจริงแม้ไฟล์จะดู "สะอาด"</p>
+          <div class="bars" role="img" aria-label="สัดส่วนแถวที่ยอดเงินไม่สอดคล้องกัน: CASH_IN 0 เปอร์เซ็นต์ DEBIT 28.4 PAYMENT 51.2 CASH_OUT 88.5 TRANSFER 95.2">
+            <div class="bar"><span>CASH_IN</span><span class="track"><span class="fill" style="width:0.3%;display:block"></span></span><span class="v">0%</span></div>
+            <div class="bar"><span>DEBIT</span><span class="track"><span class="fill" style="width:28.4%;display:block"></span></span><span class="v">28.4%</span></div>
+            <div class="bar"><span>PAYMENT</span><span class="track"><span class="fill" style="width:51.2%;display:block"></span></span><span class="v">51.2%</span></div>
+            <div class="bar"><span>CASH_OUT</span><span class="track"><span class="fill" style="width:88.5%;display:block"></span></span><span class="v">88.5%</span></div>
+            <div class="bar"><span>TRANSFER</span><span class="track"><span class="fill" style="width:95.2%;display:block"></span></span><span class="v">95.2%</span></div>
+          </div>
+          <p>เราจะไม่ลบแถวเหล่านี้ (จะทำให้ CASH_OUT และ TRANSFER หายไปเกือบหมด) แต่จะเพิ่มคอลัมน์ธง <code>balance_consistent</code> สาเหตุของ mismatch ยังไม่ทราบ</p>
+          <h4>คำสั่งที่ใช้</h4>
+<pre><code>docker compose up -d
+docker compose exec db psql -U dw -d dw -f /sql/02_profile.sql</code></pre>
+          <h4>ที่ยังค้างอยู่</h4>
+          <ul>
+            <li><span class="flag">ต้องทำ:</span> โหลดตารางใหม่ให้มีคอลัมน์ <code>txn_id</code> แล้วตรวจสามแถวแรก</li>
+            <li><span class="flag">ต้องทำ:</span> รัน <code>04_profile.sql</code> เพื่อดูว่ายอดปลายทางเป็นศูนย์เกี่ยวกับ fraud หรือไม่ และ mismatch มาจากรูปแบบไหน ผลนี้ใช้ตัดสินใจเรื่อง baseline และ feature ของโมเดล</li>
+          </ul>
+          <p class="where"><b>ในรายงาน:</b> Data audit และผลก่อนทำความสะอาด (ตัวเลขฝั่ง "ก่อน" ของ quality metrics)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 3 -->
+    <li class="step todo" id="step-3">
+      <span class="marker" aria-hidden="true">3</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">เพิ่มข้อมูลหลายแหล่ง</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">ตอบ feedback ของอาจารย์: ข้อมูลเสริมที่เชื่อมกับ PaySim ได้</span>
+        </summary>
+        <div class="body">
+          <h4>ทำไมต้องมี</h4>
+          <p>อาจารย์บอกว่า PaySim ตัวเดียวสะอาดเกินไป ETL จะไม่มีงานให้ทำ และไม่มี join ให้วัดความเร็ว จึงให้เพิ่มข้อมูลที่เชื่อมกันได้ และบอกว่าสร้างข้อมูลเสริมเองก็ได้</p>
+          <p>ข้อจำกัดคือ ID บัญชีใน PaySim เป็นค่าสุ่มที่ simulator สร้าง จึงเชื่อมกับข้อมูลภายนอกจริงในระดับบัญชีไม่ได้ เราเลยสร้างข้อมูลเสริมเองและเชื่อมด้วย <code>txn_id</code></p>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> เอาเอกสารจากแผนกอื่นมาแนบกับใบเสร็จ เพื่อบอกว่าธุรกรรมนี้ทำที่สาขาไหนและผ่านช่องทางอะไร</p>
+          <h4>แหล่งข้อมูลที่วางแผนไว้</h4>
+          <div class="tablewrap">
+            <table>
+              <tr><th>แหล่ง</th><th>รูปแบบ</th><th>เชื่อมด้วย</th><th>ความสกปรกที่ใส่ (รู้อัตราแน่นอน)</th></tr>
+              <tr><td>Channel log (ช่องทางและสาขาของแต่ละธุรกรรม)</td><td>CSV สองไฟล์ ชื่อคอลัมน์ต่างกัน</td><td><code>txn_id</code></td><td>channel เป็น null 3%, ตัวพิมพ์เล็ก 5%, แถวซ้ำ 2%, branch ที่ไม่มีใน master 1%</td></tr>
+              <tr><td>Branch master (ประมาณ 500 สาขา พร้อมประวัติ)</td><td>JSON แบบ change log</td><td><code>branch_id</code></td><td>ประมาณ 100 สาขาเปลี่ยน region กลางเดือน, สะกด region ไม่สม่ำเสมอ 2%</td></tr>
+              <tr><td>ปฏิทินวันหยุดและวันเงินเดือน</td><td>CSV จากแพ็กเกจ <code>holidays</code></td><td>วันที่</td><td>ไม่ใส่ (วันหยุดเป็นข้อมูลจริง ส่วนวันเงินเดือนเป็นกฎที่เรากำหนดเอง)</td></tr>
+            </table>
+          </div>
+          <h4>กฎกันผลเพี้ยน</h4>
+          <ul>
+            <li>สร้าง channel และ branch โดยไม่อิงกับ <code>isFraud</code> ไม่เช่นนั้นโมเดลจะเรียนรู้แค่ pattern ที่เราใส่เอง</li>
+            <li>เก็บ "เฉลย" ว่าใส่ปัญหาไว้เท่าไร ในไฟล์ <code>dq_ground_truth.json</code> ไว้วัดว่า ETL จับได้ครบหรือไม่</li>
+            <li>ใช้ random seed คงที่ ใครรันซ้ำก็ได้ข้อมูลเดิม</li>
+            <li>PaySim ไม่มีวันที่ จึงสมมติว่า step 1 คือ 1 ธ.ค. 2025 เวลา 00:00 และเขียนไว้ในรายงานว่าเป็นสมมติฐาน</li>
+            <li>รายงานต้องบอกชัดว่าข้อมูลชุดไหนเราสร้างเอง ไม่ใช่ข้อมูลจริง</li>
+          </ul>
+          <p class="where"><b>ในรายงาน:</b> Data Acquisition (หลายแหล่ง) และการอธิบายว่าข้อมูลเสริมสร้างอย่างไร พร้อมอัตราปัญหาที่ใส่</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 4 -->
+    <li class="step todo" id="step-4">
+      <span class="marker" aria-hidden="true">4</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">ETL: ตรวจ แก้ และรวมข้อมูลเข้า staging</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">ทำความสะอาดทุกแหล่ง แล้วนับปัญหาก่อนและหลัง</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>ETL ย่อมาจาก Extract (ดึงข้อมูลมา) Transform (ตรวจและแปลงให้ถูก) และ Load (เก็บเข้าที่ใหม่) งานย่อยของเรามีดังนี้</p>
+          <ul>
+            <li><b>ตรวจ schema:</b> ไฟล์ channel log สองไฟล์ใช้ชื่อคอลัมน์ต่างกัน ต้องทำให้ตรงกันก่อนรวม</li>
+            <li><b>ลบแถวซ้ำ:</b> ลบเฉพาะแถวที่เหมือนกันทุกคอลัมน์ ห้ามลบ 47 คู่ที่เป็นธุรกรรมคนละรายการ</li>
+            <li><b>ค่าว่าง:</b> channel ที่เป็น null ใส่เป็น <code>UNKNOWN</code> ส่วนตัวพิมพ์เล็กใหญ่ทำให้เหมือนกัน</li>
+            <li><b>ข้อมูลกำพร้า:</b> branch ที่ไม่มีใน master ให้ชี้ไปที่ <code>UNKNOWN</code> เพื่อไม่ให้แถวหาย</li>
+            <li><b>ยอดปลายทางเป็นศูนย์:</b> ของ merchant คือ placeholder ไม่ต้องเติมค่า ส่วนของลูกค้า ต้องวัดผลต่อ fraud ก่อนตัดสินใจ</li>
+            <li><b>ธงความสอดคล้อง:</b> เพิ่ม <code>balance_consistent</code> ไม่ลบแถวที่ยอดไม่ตรง</li>
+            <li><b>Surrogate key:</b> สร้างรหัสภายในของตารางมิติ ไม่พึ่งรหัสจากต้นทางที่อาจเปลี่ยนหรือซ้ำ</li>
+            <li><b>SCD Type 2:</b> สร้าง <code>valid_from</code>, <code>valid_to</code>, <code>is_current</code> จาก change log ของสาขา เพื่อเก็บประวัติว่า region เดิมคืออะไรก่อนเปลี่ยน</li>
+          </ul>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> โต๊ะคัดแยก ใบเสร็จที่ซ้ำ ฉีก หรือเขียนไม่ครบ จะถูกจัดการก่อนส่งเข้าตู้เอกสาร</p>
+          <h4>ตัวอย่างประกอบ (ข้อมูลสมมติเพื่ออธิบาย ไม่ใช่ผลจริง)</h4>
+          <div class="tablewrap">
+            <table>
+              <tr><th>txn_id</th><th>channel ก่อน</th><th>branch_id ก่อน</th><th>channel หลัง</th><th>branch_id หลัง</th><th>เกิดอะไรขึ้น</th></tr>
+              <tr><td>101</td><td>app</td><td>12</td><td>APP</td><td>12</td><td>แก้ตัวพิมพ์ให้เหมือนกัน</td></tr>
+              <tr><td>102</td><td>(ว่าง)</td><td>45</td><td>UNKNOWN</td><td>45</td><td>เติมค่ามาตรฐานสำหรับค่าที่หาย</td></tr>
+              <tr><td>103</td><td>ATM</td><td>950</td><td>ATM</td><td>UNKNOWN</td><td>สาขา 950 ไม่มีใน master</td></tr>
+              <tr><td>104</td><td>WEB</td><td>7</td><td>WEB</td><td>7</td><td>แถวซ้ำกับ 104 อีกแถว ลบหนึ่งแถว</td></tr>
+            </table>
+          </div>
+          <h4>วัดผลอย่างไร</h4>
+          <p>เพราะรู้อัตราปัญหาที่ใส่ไว้ (จากขั้น 3) เราเทียบได้ว่า ETL จับ null ซ้ำ และสาขากำพร้าได้ครบกี่เปอร์เซ็นต์ ตัวเลข "ก่อน" และ "หลัง" นี้คือ quality metrics ที่โจทย์ต้องการ</p>
+          <p class="where"><b>ในรายงาน:</b> ETL Pipeline Execution (เอกสารของ pipeline และ quality metrics ก่อนและหลัง)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 5 -->
+    <li class="step todo" id="step-5">
+      <span class="marker" aria-hidden="true">5</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">Warehouse: star schema</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">ตารางกลางหนึ่งตาราง ล้อมด้วยตารางอธิบาย</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>จัดข้อมูลที่สะอาดแล้วเข้าโครงสร้างที่เหมาะกับการวิเคราะห์ ตรงกลางคือตาราง fact (หนึ่งแถวต่อหนึ่งธุรกรรม เก็บตัวเลขและรหัส) รอบๆ คือตาราง dimension (อธิบายว่าธุรกรรมนั้น "ประเภทอะไร เมื่อไร ที่ไหน ผ่านช่องทางใด")</p>
+          <figure>
+            <svg viewBox="0 0 560 300" role="img" aria-label="แผนภาพ star schema: fact_transaction อยู่ตรงกลาง เชื่อมกับ dim_type, dim_time, dim_channel และ dim_branch">
+              <g stroke="var(--todo)" stroke-width="2">
+                <line x1="280" y1="150" x2="95" y2="55"/>
+                <line x1="280" y1="150" x2="465" y2="55"/>
+                <line x1="280" y1="150" x2="95" y2="245"/>
+                <line x1="280" y1="150" x2="465" y2="245"/>
+              </g>
+              <rect x="190" y="110" width="180" height="80" rx="6" fill="var(--flow)"/>
+              <text x="280" y="143" text-anchor="middle" fill="#fff" font-family="inherit" font-size="17" font-weight="700">fact_transaction</text>
+              <text x="280" y="167" text-anchor="middle" fill="#fff" font-family="inherit" font-size="13">txn_id, amount, is_fraud</text>
+              <g fill="var(--panel)" stroke="var(--ink-2)" stroke-width="2">
+                <rect x="20" y="30" width="150" height="50" rx="6"/>
+                <rect x="390" y="30" width="150" height="50" rx="6"/>
+                <rect x="20" y="220" width="150" height="50" rx="6"/>
+                <rect x="390" y="220" width="150" height="50" rx="6"/>
+              </g>
+              <g fill="var(--ink)" font-family="inherit" font-size="15" font-weight="600" text-anchor="middle">
+                <text x="95" y="60">dim_type</text>
+                <text x="465" y="60">dim_time</text>
+                <text x="95" y="250">dim_channel</text>
+                <text x="465" y="250">dim_branch</text>
+              </g>
+              <g fill="var(--ink-2)" font-family="inherit" font-size="12" text-anchor="middle">
+                <text x="95" y="76">ประเภทธุรกรรม</text>
+                <text x="465" y="76">ชั่วโมง วัน วันหยุด</text>
+                <text x="95" y="266">APP ATM AGENT WEB</text>
+                <text x="465" y="266">มีประวัติ (SCD2)</text>
+              </g>
+            </svg>
+            <figcaption>โครงสร้างที่วางแผนไว้ ชื่อคอลัมน์อาจเปลี่ยนเมื่อสร้างจริง</figcaption>
+          </figure>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> ใบเสร็จเขียนแค่รหัส เช่น "สาขา 12" แล้วไปดูชื่อสาขาและ region ในตารางแยก แก้ชื่อสาขาที่เดียว ทุกใบเสร็จก็เห็นชื่อใหม่</p>
+          <h4>จุดที่ต้องระวัง</h4>
+          <ul>
+            <li><code>txn_id</code> อยู่ใน fact เลย ไม่มีตารางของมันเอง เรียกว่า degenerate dimension (โจทย์ขอให้มี)</li>
+            <li>fact เก็บ "เวอร์ชันของสาขา ณ เวลาที่ทำธุรกรรม" ทำให้รายงาน region ย้อนหลังถูกต้องแม้สาขาย้ายภายหลัง</li>
+            <li>ทำ SCD2 กับ branch ไม่ใช่กับ account เพราะเกือบทุกบัญชีมีธุรกรรมแค่ครั้งเดียว จึงไม่มีประวัติให้ติดตาม</li>
+          </ul>
+          <p class="where"><b>ในรายงาน:</b> Logical and Physical Modeling (ERD, bus matrix, ตาราง fact และ dimension)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 6 -->
+    <li class="step todo" id="step-6">
+      <span class="marker" aria-hidden="true">6</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">OLAP query 5 ข้อ และ benchmark</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">คำถามจากผู้ใช้จริง วัดเวลาก่อนและหลังทำ index</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>OLAP คือการถามคำถามเชิงสรุปจากข้อมูลทั้งก้อน เช่น "ช่วงไหนของวันที่ fraud พุ่ง" เราเขียน query 5 ข้อที่ตอบคำถามของผู้ใช้แต่ละคน แล้ววัดว่ารันกี่มิลลิวินาที ก่อนและหลังปรับ index และ partition</p>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> ถามคำถามกับตู้เอกสาร แล้วจับเวลาว่าตอบเร็วแค่ไหน จากนั้นจัดตู้ใหม่ให้หาง่ายขึ้นและจับเวลาอีกรอบ</p>
+          <h4>use case ทั้ง 5 ข้อ (ฉบับร่าง รอยืนยันกับผู้ใช้จริง)</h4>
+          <div class="tablewrap">
+            <table>
+              <tr><th>ข้อ</th><th>ผู้ใช้</th><th>คำถาม</th><th>เทคนิคใน query</th></tr>
+              <tr><td>1</td><td>Fraud analyst</td><td>อัตรา fraud แยกตาม type, ช่องทาง, ชั่วโมง</td><td>CUBE</td></tr>
+              <tr><td>2</td><td>Fraud analyst</td><td>สาขาไหนมี fraud พุ่งใน 6 ชั่วโมงล่าสุด</td><td>window function แบบเลื่อนช่วงเวลา</td></tr>
+              <tr><td>3</td><td>Compliance officer</td><td>10 สาขาที่ fraud สูงสุดรายสัปดาห์ พร้อมยอดรวมต่อ region</td><td>RANK, window รวมยอด</td></tr>
+              <tr><td>4</td><td>Compliance officer</td><td>flag เดิมของระบบแม่นแค่ไหน (precision และ recall)</td><td>COUNT FILTER, window สะสม</td></tr>
+              <tr><td>5</td><td>Risk manager</td><td>วันหยุดและวันเงินเดือนเสี่ยงกว่าปกติไหม</td><td>join ปฏิทิน, lift เทียบค่าเฉลี่ย</td></tr>
+            </table>
+          </div>
+          <p>query ร่างอยู่ในไฟล์ <code>05_olap_queries.sql</code> ผมทดสอบแล้วว่ารันได้บน Postgres 16 กับข้อมูลตัวอย่างสุ่ม แต่ยังไม่เคยรันบน warehouse จริง</p>
+          <h4>ขั้นตอนวัดผล</h4>
+          <ul>
+            <li>คุยกับผู้ใช้จริงอย่างน้อยหนึ่งคน (15 นาที) แล้วปรับ use case ตามที่เขาพูด ถ้าหาคนไม่ได้ ให้เขียนว่าเป็น persona สมมติ</li>
+            <li>รอบแรก: ตารางมีแค่ primary key ไม่มี index ไม่มี partition</li>
+            <li>รอบสอง: เพิ่ม index ตามที่เหมาะกับแต่ละข้อ แบ่ง partition ตาม step และทำ materialized view สำหรับข้อ 1</li>
+            <li>รันแต่ละ query หนึ่งครั้งเพื่อให้ cache อุ่น แล้วรันซ้ำ 5 ครั้ง จดเวลา ใช้ค่ามัธยฐาน</li>
+            <li>ผลอาจไม่เร็วขึ้นทุกข้อ ให้รายงานตามที่วัดได้จริง</li>
+          </ul>
+<pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT ... ;   -- วาง query ที่ต้องการวัด
+-- ดูบรรทัด "Execution Time" และชนิด scan (Seq Scan หรือ Index Scan)</code></pre>
+          <p class="where"><b>ในรายงาน:</b> Warehouse Benchmarking (เวลา 5 query พร้อมกลยุทธ์ index และ partition)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 7 -->
+    <li class="step todo" id="step-7">
+      <span class="marker" aria-hidden="true">7</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">Data mining: ให้คอมพิวเตอร์จับ fraud</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">สองงาน: จำแนกว่าโกงหรือไม่ และหาธุรกรรมผิดปกติ</span>
+        </summary>
+        <div class="body">
+          <h4>ทำอะไร</h4>
+          <p>เอาข้อมูลจาก warehouse มาให้โปรแกรมเรียนรู้ ในรอบ Progress Report ทำแค่เบื้องต้น คือเตรียมข้อมูล กำหนด feature ทำ EDA และวัดผล baseline ส่วนการปรับแต่งโมเดลทำหลังจากนั้น</p>
+          <ul>
+            <li><b>Classification (XGBoost):</b> ทำนายว่าธุรกรรมนี้โกงหรือไม่ โดยเรียนรู้จากเฉลย <code>isFraud</code></li>
+            <li><b>Anomaly detection (Isolation Forest):</b> หาธุรกรรมที่ "แปลกกว่าส่วนใหญ่" โดยไม่ดูเฉลย แล้วค่อยเทียบกับ <code>isFraud</code> ทีหลังว่าตรงกันแค่ไหน</li>
+          </ul>
+          <p class="metaphor"><b>เปรียบเหมือน:</b> นักสืบสองแบบ แบบแรกเรียนจากคดีเก่าที่รู้เฉลยแล้ว แบบที่สองสังเกตว่าใบเสร็จไหนดูแปลกกว่าใบอื่น</p>
+          <h4>เรื่องที่ต้องระวัง</h4>
+          <ul>
+            <li><b>วัดผลด้วย PR-AUC เป็นหลัก:</b> fraud มีแค่ 0.13% ถ้าโมเดลตอบว่า "ไม่โกง" ทุกครั้งก็ถูก 99.87% ตัวเลข accuracy จึงหลอกตา PR-AUC สนใจเฉพาะการจับ fraud ได้ถูกและครบแค่ไหน</li>
+            <li><b>แบ่งข้อมูล 70/15/15 แบบ stratified:</b> ให้ทุกชุดมีสัดส่วน fraud เท่ากัน ไม่เช่นนั้นชุดทดสอบอาจไม่มี fraud เลย</li>
+            <li><b>Baseline:</b> flag เดิมของระบบจับได้แค่ 16 จาก 8,213 แถว จึงต้องเลือก baseline ที่สมเหตุสมผลกว่า (เช่น logistic regression) โดยตัดสินหลังเห็นผลสำรวจครบ</li>
+            <li><b>ระวังเฉลยรั่ว:</b> feature ใดที่ได้มาจากผลของการโกงโดยตรงห้ามใช้ และข้อมูลที่เราสร้างต้องไม่ผูกกับ <code>isFraud</code></li>
+          </ul>
+          <p class="where"><b>ในรายงาน:</b> Mining Preliminary Pipeline (การเตรียมข้อมูล feature engineering ผล baseline และ EDA)</p>
+        </div>
+      </details>
+    </li>
+
+    <!-- STEP 8 -->
+    <li class="step todo" id="step-8">
+      <span class="marker" aria-hidden="true">8</span>
+      <details class="step-box">
+        <summary>
+          <span class="t">รายงาน, demo และส่งงาน</span>
+          <span class="badge">ยังไม่ได้ทำ</span>
+          <span class="chev" aria-hidden="true"></span>
+          <span class="s">สามกำหนดส่ง ตั้งแต่ 13 ต.ค. ถึง 30 พ.ย.</span>
+        </summary>
+        <div class="body">
+          <div class="tablewrap">
+            <table>
+              <tr><th>งานที่ส่ง</th><th>กำหนด</th><th class="num">น้ำหนัก</th><th>ต้องมี</th></tr>
+              <tr><td>Progress Report</td><td>อ. 13 ต.ค. 2026</td><td class="num">25%</td><td>PDF ไม่เกิน 8 หน้า พร้อม live demo ของ warehouse, ETL, ERD, benchmark 5 query และ mining เบื้องต้น</td></tr>
+              <tr><td>Presentation</td><td>อ. 17 พ.ย. 2026</td><td class="num">15%</td><td>พูดเชิงเทคนิค 10 นาที ป้องกันสถาปัตยกรรม และ demo สด</td></tr>
+              <tr><td>Final Report และ repository</td><td>จ. 30 พ.ย. 2026</td><td class="num">45%</td><td>PDF 10 ถึง 14 หน้า ลิงก์ GitHub, Docker Compose, สคริปต์ pipeline และ README ที่ทำซ้ำได้</td></tr>
+            </table>
+          </div>
+          <h4>เคล็ดลับที่ใช้ได้ตั้งแต่ตอนนี้</h4>
+          <ul>
+            <li>ก่อน demo ให้ทดสอบทำซ้ำตั้งแต่ศูนย์: ลบ volume แล้ว <code>docker compose up -d</code> ใหม่ ตามขั้นตอนใน README ถ้าทำซ้ำได้ แปลว่า repo ใช้ได้จริง</li>
+            <li>ถ้าเวลาไม่พอก่อน 13 ต.ค. ให้เลื่อน Airflow/dbt และการปรับแต่งโมเดลไปทำหลัง Progress Report</li>
+            <li>แบ่งงานกับเพื่อนร่วมทีมให้ชัด โจทย์ต้องมีตารางแบ่งงานและ milestone รายสัปดาห์</li>
+          </ul>
+        </div>
+      </details>
+    </li>
+
+  </ol>
+
+  <h2>คำศัพท์ที่ใช้ในหน้านี้</h2>
+  <dl class="gloss">
+    <dt>Data warehouse</dt>
+    <dd>ฐานข้อมูลที่ออกแบบมาเพื่อวิเคราะห์ข้อมูลทั้งก้อน ต่างจากฐานข้อมูลของแอปที่ออกแบบมาเพื่อบันทึกและแก้ข้อมูลทีละรายการ</dd>
+    <dt>ETL</dt>
+    <dd>กระบวนการดึงข้อมูลจากต้นทาง ตรวจและแปลงให้ถูกต้อง แล้วเก็บเข้าที่ใหม่</dd>
+    <dt>Fact และ dimension</dt>
+    <dd>fact คือตารางเหตุการณ์ (ธุรกรรมแต่ละรายการ) dimension คือตารางที่อธิบายเหตุการณ์ (ประเภท เวลา สาขา ช่องทาง)</dd>
+    <dt>Surrogate key</dt>
+    <dd>รหัสที่เราสร้างขึ้นเองสำหรับแถวในตารางมิติ แทนที่จะใช้รหัสจากระบบต้นทาง</dd>
+    <dt>SCD Type 2</dt>
+    <dd>วิธีเก็บประวัติการเปลี่ยนแปลงของ dimension โดยเพิ่มแถวใหม่ทุกครั้งที่ค่าเปลี่ยน แล้วบันทึกช่วงเวลาที่แต่ละเวอร์ชันใช้ได้</dd>
+    <dt>OLAP</dt>
+    <dd>การถามคำถามเชิงสรุปหลายมุมมอง เช่น ยอดรวมแยกตามสาขา แยกตามเวลา หรือรวมทุกมุมพร้อมกัน</dd>
+    <dt>Baseline</dt>
+    <dd>วิธีง่ายๆ ที่ใช้เป็นเกณฑ์เทียบ ถ้าโมเดลซับซ้อนทำได้ไม่ดีกว่า baseline ก็ไม่คุ้มที่จะใช้</dd>
+    <dt>PR-AUC</dt>
+    <dd>ตัวชี้วัดที่ดูว่าโมเดลจับของหายากได้ถูกและครบแค่ไหน เหมาะกับข้อมูลที่เอียงอย่าง fraud</dd>
+  </dl>
+
+  <p class="foot">สถานะอ้างอิง ณ วันที่ 5 ต.ค. 2026 ตัวเลขของ PaySim มาจาก query ที่รันบนตารางจริงของโปรเจกต์ ส่วนตัวอย่างในขั้น 4 เป็นข้อมูลสมมติเพื่ออธิบาย และ use case ในขั้น 6 ยังเป็นฉบับร่างที่ต้องยืนยันกับผู้ใช้จริง</p>
+
+</div>
+
+<script>
+  (function () {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('details.step-box'));
+    document.getElementById('openAll').addEventListener('click', function () {
+      boxes.forEach(function (d) { d.open = true; });
+    });
+    document.getElementById('closeAll').addEventListener('click', function () {
+      boxes.forEach(function (d) { d.open = false; });
+    });
+
+    function openStep(id) {
+      var li = document.getElementById(id);
+      if (!li) return;
+      var d = li.querySelector('details.step-box');
+      if (d) d.open = true;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.segments a'), function (a) {
+      a.addEventListener('click', function () { openStep(a.getAttribute('data-target')); });
+    });
+    if (location.hash) openStep(location.hash.slice(1));
+
+    // Days left until the Progress Report (13 Oct 2026), shown only while it is in the future
+    var due = new Date(2026, 9, 13);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var days = Math.round((due - today) / 86400000);
+    var el = document.getElementById('deadline');
+    if (days > 0) {
+      el.insertAdjacentHTML('beforeend', ' <b>เหลืออีก ' + days + ' วัน</b>');
+    } else if (days === 0) {
+      el.insertAdjacentHTML('beforeend', ' <b>ส่งวันนี้</b>');
+    }
+  })();
+</script>
+</body>
+</html>

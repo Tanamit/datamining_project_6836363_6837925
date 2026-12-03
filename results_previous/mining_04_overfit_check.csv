@@ -1,0 +1,2 @@
+model,trees_used,pr_auc_train,pr_auc_val,pr_auc_test,train_minus_test
+"depth 6, up to 300 trees (as in step 2)",20,0.9991,0.9991,0.9978,0.0013

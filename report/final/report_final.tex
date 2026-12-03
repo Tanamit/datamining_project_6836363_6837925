@@ -1,0 +1,863 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[letterpaper,top=0.75in,bottom=0.9in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage[hidelinks,pdftitle={Fraud Detection Data Warehouse and Mining on PaySim: Final Report},pdfauthor={Ekkasith Singmaneechai, Tanamit Ruenjit}]{hyperref}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,frame=single,framerule=0.3pt,rulecolor=\color{black!50},xleftmargin=2pt,xrightmargin=2pt,aboveskip=3pt,belowskip=3pt,breaklines=true}
+\setcounter{topnumber}{3}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.75}
+\emergencystretch=2em
+\setlength{\parindent}{1.0em}
+\setlength{\parskip}{0pt}
+\linespread{0.98}
+
+\titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titleformat{\subsection}{\normalfont\itshape\small}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup{font=footnotesize,skip=3pt}
+\captionsetup[table]{name=TABLE,labelsep=newline,textfont=sc,justification=centering,position=top}
+\captionsetup[figure]{name=Fig.,labelsep=period,justification=justified}
+
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\scode}[1]{{\scriptsize\texttt{\detokenize{#1}}}}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[pending: #1]}}}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\input{generated/results.tex}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Fraud Detection Data Warehouse and Mining on PaySim:\\[2pt] Final Report}\\[10pt]
+\begin{tabular}{@{}c@{\hspace{3em}}c@{}}
+Ekkasith Singmaneechai & Tanamit Ruenjit\\
+{\small Student ID 6837925} & {\small Student ID 6836363}
+\end{tabular}\\[4pt]
+{\small ITCS544 Data Mining and Data Warehousing, Faculty of ICT, Mahidol University, Term 1/2026}\\[2pt]
+{\small Code repository: \pending{GitHub URL}}
+\end{center}
+\vspace{4pt}
+\noindent\textbf{\textit{Abstract}---}%
+Mobile-money fraud is rare: in the PaySim simulator 8,213 of 6,362,620 transactions (0.129\%) are fraud, so a system that
+never raises an alarm is 99.87\% accurate and useless. We build an end-to-end system for this setting. Three generated
+sources with known, injected quality problems are integrated with PaySim by an ELT pipeline written as dbt models with 38
+automated tests, into a PostgreSQL star schema with a Type 2 branch dimension; a scorecard against the generator's ground
+truth detects every injected problem. Five OLAP queries and the five classic OLAP operations run on the warehouse; indexes
+speed up the two selective queries by \spTwo{} and \spThree{} times, while weekly partitioning brings no gain. On the mining
+side we compare the platform's own flag, two rules, logistic regression, XGBoost tuned by stratified cross-validation, and an
+unsupervised Isolation Forest. XGBoost reaches a precision-recall AUC of \xgbPR{} on a held-out test set against \platPR{}
+for the platform flag. Label shuffling, an overfitting check and an ablation show that the score is earned from the inputs but
+depends on the simulator's balance arithmetic: without any balance column it falls to \ablNoBal{}. SHAP values and the
+ablation show which inputs drive the decisions. The whole system runs from one script inside Docker.\\[4pt]
+\noindent\textbf{\textit{Keywords}---}data warehouse, star schema, slowly changing dimension, ELT, dbt, OLAP, fraud
+detection, class imbalance, XGBoost, Isolation Forest, SHAP
+\vspace{8pt}
+}]
+
+%==========================================================================
+\section{Introduction}
+Fraud in mobile money is a needle-in-a-haystack problem. The data is large, the positive class is tiny, and the people who
+use the results ask different questions: a fraud analyst wants to know where fraud is happening now, a compliance officer
+wants to know whether the existing controls work, and a risk manager wants to know where the risk is concentrated. A useful
+system therefore needs two parts that agree with each other: a data warehouse that answers analytical questions quickly and
+consistently, and a mining layer that scores transactions and explains its scores.
+
+Table~\ref{tab:roles} lists the three roles and the questions the system is designed to answer for each.
+
+\begin{table}[t]
+\caption{User roles and their questions}\label{tab:roles}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.22\columnwidth}L{0.72\columnwidth}@{}}
+\toprule
+Role & Questions answered by the system\\
+\midrule
+Fraud analyst & Which transaction types, channels and hours have the highest fraud rate? Which branches show a burst of fraud
+in the last two days? Which transactions should be reviewed first? (Q1, Q2, model scores)\\
+Compliance officer & Which branches lose the most money to fraud each week? Does the platform's existing fraud flag catch
+fraud? (Q3, Q4, baseline comparison)\\
+Risk manager & When is the risk concentrated? Which rules could be deployed, and what would they cost in false alarms? (Q5,
+rules, SHAP)\\
+\bottomrule
+\multicolumn{2}{@{}p{0.94\columnwidth}@{}}{\scriptsize The roles are proxy personas written from public descriptions of
+these jobs, not interviews.}
+\end{tabular}
+\end{table}
+
+\textbf{Core challenges.} (1) PaySim~\cite{paysim} is a single flat table with no channel, branch or calendar, so a
+multi-source warehouse needs additional sources, and their quality must be measurable. (2) With a fraud rate of 0.129\%,
+accuracy is meaningless and model selection must use metrics that focus on the rare class. (3) A very high score on a
+simulator can come from leakage or from a shortcut in the simulation itself, and must be checked rather than celebrated.
+
+\textbf{Contributions.}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item A star-schema warehouse with a Type 2 slowly changing dimension and a degenerate dimension, built by an ELT pipeline
+in dbt with 38 automated tests and a data-quality scorecard checked against injected ground truth (Sections~\ref{sec:model}--\ref{sec:etl}).
+\item A benchmark of five OLAP queries under three physical designs, and one example of each OLAP operation (Section~\ref{sec:olap}).
+\item A mining engine with two task families, classification and anomaly detection, with formal definitions,
+cross-validated tuning, and comparison against the platform's flag and rule baselines (Sections~\ref{sec:mining}--\ref{sec:eval}).
+\item Three robustness checks (label shuffle, overfitting, ablation) and SHAP interpretation that together bound what the
+high score means (Section~\ref{sec:eval}).
+\item A reproducible repository: Docker Compose, one execution script, and a README (Section~\ref{sec:repro}).
+\end{itemize}
+
+%==========================================================================
+\section{Related Work}
+PaySim~\cite{paysim} simulates mobile-money transactions from aggregated logs of a real African service and injects fraud
+by a fixed script: a fraudster takes over an account, transfers its balance to a mule account and cashes it out. Dimensional
+modeling follows Kimball and Ross~\cite{kimball}: identify the business process, declare the grain, then choose dimensions
+and facts; Type 2 dimensions keep history by versioning rows. For the mining part we use gradient-boosted trees as
+implemented in XGBoost~\cite{xgb}, logistic regression as the linear baseline, and Isolation Forest~\cite{iforest} as the
+unsupervised detector. Saito and Rehmsmeier~\cite{prroc} show that on imbalanced data the precision-recall curve is more
+informative than the ROC curve, which is why PR-AUC is our main metric. SHAP values~\cite{shap} attribute each prediction to
+the input features with Shapley values, and TreeSHAP computes them exactly for tree ensembles.
+
+%==========================================================================
+\section{System Architecture}\label{sec:arch}
+Fig.~\ref{fig:arch} shows the end-to-end design. Everything runs on one machine: PostgreSQL 16 in a Docker container, and
+Python 3 on the host for generation, dbt and mining. The layers are:
+
+\textbf{Sources.} The PaySim CSV and three generated sources (channel log in two exports, branch master in JSON, holiday
+calendar), all seeded, so they are identical on every machine.
+
+\textbf{Staging.} Files are loaded unchanged into \code{paysim_raw} and \code{stg_*} tables with no constraints, so problems
+can be counted rather than rejected.
+
+\textbf{Warehouse.} dbt builds the cleaned staging model, four dimensions and the fact table inside PostgreSQL (ELT), runs
+the tests, and stops on the first failure. A plain-SQL version of the same pipeline (\code{08_etl.sql}) is kept as a
+fallback and produces identical tables.
+
+\textbf{Serving and tuning.} OLAP queries run on the star schema; indexes (design B) are the chosen physical design.
+
+\textbf{Mining layer.} One query exports the analytical table (fact joined to its dimensions); Python scripts split it,
+train, tune and evaluate the models, and write every number and figure in this report to CSV and PNG files.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/arch.pdf}
+\caption{Source ERD (top) and the four stages of the pipeline (bottom). Crow's feet mark the ``many'' side. The channel log
+may repeat a \code{txn_id} (duplicates), which the pipeline removes.}\label{fig:arch}
+\end{figure*}
+
+%==========================================================================
+\section{Data Sources and Dimensional Model}\label{sec:model}
+\subsection{Sources and how they link}
+PaySim has one table. The project asks for linked sources, so we generated three more with a fixed seed (42). The generator
+never reads the fraud label, so channel and branch carry no planted fraud signal. Table~\ref{tab:src} lists the sources. They
+link by \code{txn_id}, \code{branch_id} and calendar date. Assumption: one PaySim \code{step} is one hour, and step 1 is
+mapped to 2025-12-01 00:00, so 743 steps cover 30 days and 23 hours.
+
+\begin{table}[t]
+\caption{Sources and the problems injected into them}\label{tab:src}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.2\columnwidth}L{0.74\columnwidth}@{}}
+\toprule
+Source & Content and injected problems\\
+\midrule
+PaySim & 6,362,620 rows, one per transaction. Nothing injected.\\
+Channel log (two exports) & One row per transaction over two files; the second renames two columns (schema drift).
+127,252 exact duplicates, 190,878 NULL channels, 318,131 lowercase channels, 63,626 branch ids missing from the master.\\
+Branch master (JSON) & 500 branches, 600 rows: 100 branches change region on a date; 12 regions in lowercase.\\
+Holiday calendar & 31 days: Thai public holidays, weekends, and our own payday rule.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four-step design, bus matrix and hierarchies}
+\textbf{Business process:} mobile-money transactions. \textbf{Grain:} one fact row per PaySim transaction.
+\textbf{Dimensions:} time, transaction type, channel, branch. \textbf{Facts:} amount, balances, balance changes, fraud flags
+and three derived indicators. Fig.~\ref{fig:star} shows the star schema. With one business process the bus matrix has one
+row, with all four dimensions conformed (Table~\ref{tab:bus}); Table~\ref{tab:hier} gives the roll-up paths.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig/star_schema.pdf}
+\caption{Star schema as built. \code{dim_branch} is Type 2, so one branch may have several rows. \code{txn_id} is a
+degenerate dimension: an identifier kept on the fact with no dimension table of its own.}\label{fig:star}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Bus matrix}\label{tab:bus}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Business process & time & type & channel & branch\\
+\midrule
+Mobile-money transaction & X & X & X & X (Type 2)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Dimension hierarchies (coarse to fine)}\label{tab:hier}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.17\columnwidth}L{0.77\columnwidth}@{}}
+\toprule
+Dimension & Hierarchy\\
+\midrule
+dim\_time (743) & week $\rightarrow$ day $\rightarrow$ period of day $\rightarrow$ hour; holiday, weekend, payday on the day\\
+dim\_branch (601) & region $\rightarrow$ tier $\rightarrow$ branch (Type 2 versions; key 0 = UNKNOWN)\\
+dim\_type (5) & flat: CASH\_IN, CASH\_OUT, DEBIT, PAYMENT, TRANSFER\\
+dim\_channel (5) & flat: AGENT, APP, ATM, WEB, UNKNOWN\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fact table and derived facts}
+Amounts and balance changes are additive; balances are snapshots and must not be summed over time; flags are counted. Three
+indicators are derived once in the pipeline so every consumer uses the same definition. For a transaction with amount $a$,
+origin balances $o_0 \to o_1$ and destination balances $d_0 \to d_1$:
+\begin{align}
+\textit{emptied} &= [\,o_0 > 0 \,\wedge\, o_1 = 0\,],\nonumber\\
+\textit{dest\_both\_zero} &= [\,d_0 = 0 \,\wedge\, d_1 = 0\,],\nonumber\\
+\textit{bal\_consistent} &= \big[\,|o_0 + s\,a - o_1| \le 0.01\,\big],
+\end{align}
+where $[\cdot]$ is 1 if the condition holds and 0 otherwise, $s=+1$ for CASH\_IN and $-1$ for the other types,
+and $\Delta_o = o_1 - o_0$, $\Delta_d = d_1 - d_0$. Money is stored as \code{numeric(14,2)}, exact decimals, so sums over
+millions of rows do not drift.
+
+\subsection{Slowly changing dimension}
+When a branch changes region, the old row is closed and a new one opened (Type 2). \code{branch_key} is a surrogate key per
+version and \code{branch_id} the business key. A version is valid from its effective date until the day before the next one
+(9999-12-31 for the current one). The fact load picks the version valid on the transaction date with a range join, so a
+report by region shows the region the branch had then. Example: branch 3 is in the Northeast until 2025-12-15 and in the
+South from 2025-12-16, and each version holds the transactions of its own period. Key 0 is an UNKNOWN member for the 63,626
+transactions whose branch is missing from the master, so they are kept, not dropped.
+
+\par\noindent\begin{minipage}{\columnwidth}\begin{lstlisting}[language=SQL]
+left join dim_branch b
+  on  b.branch_id = c.branch_id
+  and t.date between b.valid_from and b.valid_to
+\end{lstlisting}\end{minipage}\par
+
+We did not build an account dimension: only about 9 thousand of 6.35 million origin accounts appear twice, the dimension
+would be the largest table in the schema, and a risk status derived from the label would leak the answer into every query
+and feature built on it.
+
+%==========================================================================
+\section{ELT Pipeline and Data Quality}\label{sec:etl}
+\subsection{dbt models}
+The pipeline is ELT: data is loaded first and transformed inside the database. It is written as seven dbt models; dbt reads
+the \code{ref()} and \code{source()} calls, builds the dependency graph, and runs the models in order:
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item \code{dq_ground_truth}: the generator's record of what it injected (Fig.~\ref{fig:dbt} shows the whole graph).
+\item \code{stg_channel_clean}: union of both exports with the drifted column names mapped back; \code{UNION} removes exact
+duplicates; \code{UPPER(TRIM())} fixes case; NULL or empty channel is imputed as UNKNOWN; a primary key on
+\code{txn_id} fails loudly if any duplicate survives.
+\item \code{dim_branch}: Type 2 versions with a \code{LEAD()} window over effective dates; regions normalized with
+\code{INITCAP}; surrogate keys by \code{row_number()}; UNKNOWN member 0.
+\item \code{dim_type}, \code{dim_channel}: one row per distinct value, surrogate keys.
+\item \code{dim_time}: generated with \code{generate_series} over the step range and joined to the calendar.
+\item \code{fact_transaction}: PaySim joined to all dimensions, with the derived facts; post-hooks add the primary key and
+four foreign keys.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig/dbt_lineage.pdf}
+\caption{dbt lineage: staging sources (grey) feed seven models; dbt derives the build order from these edges. The dashed edge
+is the main PaySim input of the fact table; \code{dim_time} also reads the step range of \code{paysim_raw}.}\label{fig:dbt}
+\end{figure}
+
+\subsection{Schema validation and anomaly tests}
+dbt runs 38 tests after the models (Table~\ref{tab:dbt}); a failing test stops the build. Together with the enforced foreign
+keys this is our schema validation: a fact row cannot point to a missing dimension row, and the fact must hold every source
+row exactly once.
+
+\begin{table}[t]
+\caption{dbt tests (all 38 pass on the full data)}\label{tab:dbt}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.30\columnwidth}rL{0.52\columnwidth}@{}}
+\toprule
+Kind & Count & What it checks\\
+\midrule
+Source tests & 6 & PaySim \code{txn_id} unique and not null; step and type not null; type and label in allowed sets\\
+not\_null & 13 & keys and required columns in models\\
+unique & 8 & surrogate keys, \code{txn_id}, names\\
+relationships & 4 & every fact key exists in its dimension\\
+accepted\_values & 2 & type names; label in \{0, 1\}\\
+Custom (singular) & 5 & fact rows = source rows; SCD2 versions never overlap; one current version per branch; no lowercase
+channel left; no negative amount or balance\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quality before and after cleaning}
+Because we know what was injected, quality is scored against the truth (Table~\ref{tab:dq}). Every problem is found exactly,
+and none is left after cleaning. Completeness of the channel column goes from 97.0\% to 100\%, with 3.0\% of fact rows
+honestly marked UNKNOWN. One issue is in PaySim itself: the origin balance does not match the amount for about half of the
+PAYMENT and CASH\_OUT rows. Those rows are kept and flagged by \code{balance_consistent}; deleting them would remove most
+of the fraud-bearing types.
+
+\begin{table}[t]
+\caption{Data-quality scorecard (all 9 checks pass)}\label{tab:dq}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.42\columnwidth}rrrr@{}}
+\toprule
+Problem & Before & Injected & After & Rate\\
+\midrule
+Exact duplicate rows & 127,252 & 127,252 & 0 & 2.0\%\\
+NULL channel & 190,878 & 190,878 & 0\textsuperscript{a} & 3.0\%\\
+Lowercase channel & 318,131 & 318,131 & 0 & 5.0\%\\
+Branch id not in master & 63,626 & 63,626 & 0\textsuperscript{b} & 1.0\%\\
+Lowercase region & 12 & 12 & 0 & --\\
+Branches with 2 versions & 100 & 100 & 100\textsuperscript{c} & --\\
+One current version per branch & -- & 500 & 500 & --\\
+Overlapping versions & -- & 0 & 0 & --\\
+PaySim rows without channel row & 0 & 0 & 0 & --\\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\columnwidth}@{}}{\scriptsize
+\textsuperscript{a}Imputed as UNKNOWN. \textsuperscript{b}Mapped to the UNKNOWN branch. \textsuperscript{c}Kept on purpose:
+the history Type 2 stores.}
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{OLAP and Warehouse Benchmarking}\label{sec:olap}
+\subsection{OLAP operations}
+\code{14_olap_operations.sql} gives one example of each operation, and \code{05_olap_queries.sql} Q1 uses \code{CUBE}:
+\textbf{roll-up} with \code{GROUP BY ROLLUP(region, tier)}, from branch tier to region to the grand total;
+\textbf{drill-down} along the time hierarchy, from weeks to the days of the worst week to the hours of its worst day;
+\textbf{slice} by fixing \code{type = TRANSFER} and grouping by channel;
+\textbf{dice} by fixing type $\in$ \{TRANSFER, CASH\_OUT\}, channel $\in$ \{APP, WEB\} and period = night;
+\textbf{pivot} with conditional aggregation (\code{AVG(is_fraud) FILTER (WHERE type = ...)}) to turn the five types into
+columns, since PostgreSQL has no \code{PIVOT} keyword; and \textbf{cube} with \code{GROUP BY CUBE(type, channel, hour)},
+which computes all $2^3 = 8$ grouping sets in one pass.
+
+\subsection{Benchmark queries and method}
+Five queries serve the three roles (Table~\ref{tab:q}). We compare three designs. \textbf{A}: keys only. \textbf{B}: an
+index on \code{time_key} that also stores \code{branch_key} and \code{is_fraud}, and a partial index holding only the
+8,213 fraud rows:
+\par\noindent\begin{minipage}{\columnwidth}\begin{lstlisting}[language=SQL]
+CREATE INDEX ix_fact_time ON fact_transaction
+  (time_key) INCLUDE (branch_key, is_fraud);
+CREATE INDEX ix_fact_fraud ON fact_transaction
+  (time_key, branch_key) INCLUDE (amount) WHERE is_fraud = 1;
+\end{lstlisting}\end{minipage}\par
+\noindent\textbf{C}: the fact range-partitioned into five weekly partitions with the same indexes. Each query is run once to
+warm the cache and five times under \code{EXPLAIN (ANALYZE, TIMING OFF)}; we report the median server-side time, with
+\code{work_mem} 256~MB and JIT off. Test machine: \pending{CPU, RAM, disk}; PostgreSQL 16 in Docker with 1~GB shared memory.
+
+\begin{table}[t]
+\caption{Benchmark queries}\label{tab:q}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.06\columnwidth}L{0.2\columnwidth}L{0.64\columnwidth}@{}}
+\toprule
+ & Role & Question and SQL technique\\
+\midrule
+Q1 & Fraud analyst & Fraud rate by type $\times$ channel $\times$ hour with all subtotals; \code{CUBE}, all rows\\
+Q2 & Fraud analyst & Branches with $\ge$2 frauds in $\ge$5 transactions in any 6-hour window of the last 48 hours; window
+\code{RANGE}, Type 2 join\\
+Q3 & Compliance & Top 10 branches per week by fraud amount, with region total; \code{RANK}, \code{SUM OVER}\\
+Q4 & Compliance & Platform flag precision and recall by week and type, cumulative; \code{FILTER}, running window\\
+Q5 & Risk manager & Fraud rate by period of day with lift over the type average\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+Table~\ref{tab:bench} and Fig.~\ref{fig:bench} give the medians. Q2 reads 48 of 743 hours and Q3 reads only fraud rows, so
+the indexes let PostgreSQL skip almost the whole table (index-only scans, \spTwo{} and \spThree{} times faster). Q1, Q4 and Q5
+aggregate most rows, so there is nothing to skip. Partitioning gives no further gain: the index already made Q2 cheap, and for
+full scans the extra partitions add overhead. We keep design B. For the three full-scan queries the remaining lever is a
+pre-aggregated summary table rather than an index. Each query also answers a real question (Table~\ref{tab:ans}).
+
+\begin{table}[t]
+\caption{Answers returned by the five queries (full data)}\label{tab:ans}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.06\columnwidth}L{0.88\columnwidth}@{}}
+\toprule
+ & Result\\
+\midrule
+Q1 & 897 groups. Overall 0.129\%; TRANSFER 0.769\%; CASH\_OUT 0.184\%.\\
+Q2 & Branch 247 had 3 frauds among 8 transactions (37.5\%) in the 6 hours ending at step 705.\\
+Q3 & Week of 2025-12-01: branch 212 (East) leads with 27.2 million in fraud amount over 8 transactions.\\
+Q4 & The flag caught 16 frauds, all TRANSFER: precision 100\%, recall 0.39\% of TRANSFER frauds, 0 of 4,116 CASH\_OUT
+frauds.\\
+Q5 & Night: 25.6\% of TRANSFERs and 15.2\% of CASH\_OUTs are fraud (33 and 83 times the type average).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Median execution time in ms and speed-up over baseline}\label{tab:bench}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & A baseline & B indexes & C partitions & B vs A & C vs A\\
+\midrule
+\benchRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/benchmark.png}
+\caption{Median time per query under the three designs (log scale).}\label{fig:bench}
+\end{figure}
+
+%==========================================================================
+\section{Data Mining Design}\label{sec:mining}
+\subsection{Problem and data}\label{sub:data}
+Each transaction $i$ has a feature vector $\mathbf{x}_i \in \mathbb{R}^{18}$ and a label $y_i \in \{0,1\}$
+(\code{is_fraud}). The analytical table is exported from the warehouse with one query. The 18 inputs are listed in
+Table~\ref{tab:feat}, and the settings of every model in Table~\ref{tab:hp}. Excluded on purpose: account names (identifiers), channel and branch (random by construction), the platform flag
+(kept only as a baseline), and anything built from the label; a run-time assertion stops the code if a label column enters
+the inputs. Rows are split 70/15/15 into train, validation and test, stratified on $y$ with seed 42: 4,453,834 / 954,393 /
+954,393 rows with 5,749 / 1,232 / 1,232 frauds. Models learn on train; early stopping and thresholds use validation; test is
+scored once.
+
+\textbf{Exploratory findings.} Fraud occurs only in TRANSFER (0.769\%) and CASH\_OUT (0.184\%). A TRANSFER whose destination
+balances are both zero is fraud 97.5\% of the time. The fraud \emph{count} per six-hour period is flat while legitimate
+volume swings from 4,002 to 237,028, so the fraud \emph{rate} peaks at night only because legitimate traffic disappears.
+None of the 18 inputs has missing values. Table~\ref{tab:eda} gives fraud by type, and Table~\ref{tab:rq} relates the
+findings to the hypotheses of our proposal.
+
+\begin{table}[t]
+\caption{Fraud by transaction type (all rows)}\label{tab:eda}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Type & Rows & Frauds & Fraud rate\\
+\midrule
+CASH\_IN & 1,399,284 & 0 & 0\\
+CASH\_OUT & 2,237,500 & 4,116 & 0.184\%\\
+DEBIT & 41,432 & 0 & 0\\
+PAYMENT & 2,151,495 & 0 & 0\\
+TRANSFER & 532,909 & 4,097 & 0.769\%\\
+\midrule
+All & 6,362,620 & 8,213 & 0.129\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Hypotheses of the proposal and the evidence}\label{tab:rq}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.2\columnwidth}L{0.48\columnwidth}L{0.24\columnwidth}@{}}
+\toprule
+Hypothesis & Evidence & Reading\\
+\midrule
+H1: fraud concentrates in some types & TRANSFER 0.769\%, CASH\_OUT 0.184\%, other types 0 & Supported\\
+H2: emptying the account signals fraud & Rule R1 recall \rOneRec{} but precision \rOnePrec; removing \code{emptied} from XGBoost
+gives \ablNoEmptied{} & Common in fraud, not specific; redundant for the model\\
+H3: time of day matters & Fraud rate peaks at night, count per period is flat & Rate yes, count no; a simulator effect\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Model inputs (18 columns)}\label{tab:feat}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.36\columnwidth}L{0.58\columnwidth}@{}}
+\toprule
+Input & Definition\\
+\midrule
+\code{type_*} (5) & one-hot transaction type\\
+\code{hour_of_day}, \code{day_no} & from \code{dim_time}\\
+\code{dest_is_merchant} & destination name starts with M\\
+\code{amount} & transaction amount\\
+4 balances & $o_0, o_1, d_0, d_1$\\
+\code{orig_delta}, \code{dest_delta} & $\Delta_o$, $\Delta_d$\\
+\code{emptied}, \code{dest_both_zero}, \code{balance_}\newline\code{consistent} & Eq.~(1)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Model settings}\label{tab:hp}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.30\columnwidth}L{0.64\columnwidth}@{}}
+\toprule
+Model & Settings\\
+\midrule
+Logistic regression & signed log + standardization; L2, $C=1$; balanced class weights; 300 iterations\\
+XGBoost (default) & depth 6, $\eta=0.1$, $\le$300 trees, subsample and column sample 0.8, \code{scale_pos_weight}
+$=N_0/N_1$, histogram splits, early stopping 20 rounds on validation PR-AUC\\
+XGBoost (tuned) & as above, depth, $\eta$ and minimum child weight from the grid (Section~\ref{sec:eval}-A), $\le$400 trees\\
+Isolation Forest & 200 trees, $\psi=256$ rows per tree, signed log on money columns, no label\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baselines}
+\textbf{Platform flag}: PaySim's \code{is_flagged_fraud}. \textbf{Rule R1}: alarm if type $\in$ \{TRANSFER, CASH\_OUT\} and
+\textit{emptied}. \textbf{Rule R2}: alarm if type = TRANSFER and \textit{dest\_both\_zero} (found during exploration). Rules
+output 0 or 1, so their curves are single points.
+
+\subsection{Logistic regression}
+Money columns are transformed by a signed log, $g(v) = \operatorname{sign}(v)\log(1+|v|)$, then standardized with the train
+mean and deviation. The model is
+\begin{equation}
+\hat p_i = \sigma(\mathbf{w}^\top\mathbf{x}_i + b),\qquad \sigma(z) = \frac{1}{1+e^{-z}},
+\end{equation}
+fitted by minimizing the class-weighted log-loss with an L2 penalty,
+\begin{equation}
+\min_{\mathbf{w},b}\; -\sum_i \omega_{y_i}\big[y_i\log\hat p_i + (1-y_i)\log(1-\hat p_i)\big] + \tfrac{1}{2C}\lVert\mathbf{w}\rVert^2,
+\end{equation}
+with ``balanced'' weights $\omega_c = N/(2N_c)$, so each class contributes equally, and $C=1$.
+
+\subsection{XGBoost}
+XGBoost~\cite{xgb} builds an additive model of $K$ regression trees, $\hat y_i = \sum_{k=1}^{K} f_k(\mathbf{x}_i)$, where
+$\hat y_i$ is a log-odds score and $\hat p_i = \sigma(\hat y_i)$. Tree $t$ is chosen to minimize the regularized objective
+\begin{multline}
+\mathcal{L}^{(t)} = \sum_i \omega_i\,\ell\big(y_i,\; \hat y_i^{(t-1)} + f_t(\mathbf{x}_i)\big)\\
+ + \gamma T + \tfrac12\lambda\sum_{j=1}^{T} w_j^2,
+\end{multline}
+where $\ell$ is the log-loss, $T$ the number of leaves and $w_j$ the leaf weights. A second-order Taylor expansion with
+gradients $g_i = \partial\ell/\partial\hat y$ and Hessians $h_i = \partial^2\ell/\partial\hat y^2$ gives the optimal leaf
+weight and the gain of a split into left and right sets $L$, $R$:
+\begin{gather}
+w_j^* = -\frac{G_j}{H_j+\lambda},\\
+\text{Gain} = \frac12\Big[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\Big] - \gamma,
+\end{gather}
+with $G = \sum g_i$ and $H = \sum h_i$ over the rows in the node. For log-loss $g_i = \hat p_i - y_i$ and
+$h_i = \hat p_i(1-\hat p_i)$. The imbalance is handled by weighting fraud rows with
+$\omega = N_0/N_1 \approx 774$ (\code{scale_pos_weight}). We use histogram split finding, row and column subsampling of
+0.8, learning rate $\eta$ (each new tree is multiplied by $\eta$), and early stopping when validation PR-AUC has not improved
+for 20 rounds.
+
+\subsection{Isolation Forest}
+Isolation Forest~\cite{iforest} never sees the label. Each of 200 trees is grown on a random subsample of $\psi = 256$ training
+rows by choosing a random feature and a random split value until every row is isolated. Anomalies are few and different, so
+they are isolated after few splits. With $h(\mathbf{x})$ the path length of $\mathbf{x}$ in a tree, the anomaly score is
+\begin{equation}
+s(\mathbf{x},\psi) = 2^{-\mathbb{E}[h(\mathbf{x})]/c(\psi)},\qquad c(\psi) = 2H(\psi-1) - \frac{2(\psi-1)}{\psi},
+\end{equation}
+where $H(k)\approx\ln k + 0.5772$ is the harmonic number and $c(\psi)$ the average path length of an unsuccessful search in a
+binary search tree, which normalizes $h$. Scores near 1 mean anomaly. Because the model has no threshold of its own, we use an
+\emph{alarm budget}: flag the top $B$ test rows, with $B$ equal to the expected number of frauds (base rate from the training
+part times the test size). We run it on all types, and on TRANSFER and CASH\_OUT only, a domain filter that does not use
+labels.
+
+\subsection{Evaluation metrics}
+With TP, FP, FN, TN counted at a threshold $\tau$,
+\begin{gather}
+P = \frac{TP}{TP+FP},\quad R = \frac{TP}{TP+FN},\\
+F_1 = \frac{2PR}{P+R},\quad \text{FPR} = \frac{FP}{FP+TN}.
+\end{gather}
+The main metric is PR-AUC, computed as average precision over the ranked scores,
+$\text{AP} = \sum_n (R_n - R_{n-1})P_n$, where $P_n$, $R_n$ are precision and recall at the $n$-th threshold. Its value for a
+random ranking equals the fraud rate (0.0013). ROC-AUC is the probability that a random fraud is scored above a random normal
+transaction, $\Pr(s(\mathbf{x}^+) > s(\mathbf{x}^-))$; random gives 0.5. On rare classes ROC-AUC can look excellent while
+precision is poor~\cite{prroc}, so we report it beside PR-AUC, not instead. For Isolation Forest we also report the silhouette
+coefficient of the flagged versus unflagged groups on a 20,000-row sample,
+\begin{equation}
+s(i) = \frac{b(i)-a(i)}{\max\{a(i),b(i)\}},
+\end{equation}
+where $a(i)$ is the mean distance of row $i$ to its own group and $b(i)$ to the other group; values near 1 mean well
+separated groups, near 0 overlapping.
+
+\subsection{Threshold, tuning and cross-validation}
+\textbf{Threshold.} For the scored models, $\tau$ maximizes $F_1$ on the validation part and is then fixed for the test part.
+
+\textbf{Hyperparameter tuning.} We grid-search XGBoost over depth $\in$ \{4, 6, 8\}, $\eta \in$ \{0.05, 0.1\} and minimum child
+weight $\in$ \{1, 5\} (\cvSettings{} settings) with \cvFolds-fold stratified cross-validation on a \cvRowsN-row stratified
+sample of the training part (\cvFrauds{} frauds). Stratification keeps the fraud rate equal in every fold, which matters when a
+fold holds only a few hundred frauds. Each fold uses early stopping on its own held-out fold. The setting with the highest
+mean PR-AUC is retrained on the full training part. The full grid on all 4.45 million rows would cost about $12 \times 3$
+full fits; the sample keeps tuning affordable, and Section~\ref{sec:eval}-\ref{sub:scale} shows how the score changes
+with data volume.
+
+\subsection{Feature selection and interpretation}
+Features were chosen by domain reasoning (Section~\ref{sec:mining}-\ref{sub:data}) and then tested by ablation: retrain the same model without a group of
+columns and compare the test score. Ablation shows what the model \emph{needs}. SHAP~\cite{shap} shows what it \emph{uses}
+for each prediction: the SHAP value of feature $j$ for row $\mathbf{x}$ is its Shapley value
+\begin{equation}
+\phi_j = \sum_{S\subseteq F\setminus\{j\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!}\big[f_{S\cup\{j\}}(\mathbf{x}) - f_S(\mathbf{x})\big],
+\end{equation}
+the average change in the model output when $j$ joins a coalition $S$ of the other features, and
+$\hat y(\mathbf{x}) = \phi_0 + \sum_j \phi_j$. TreeSHAP computes these exactly for trees; we use XGBoost's built-in
+implementation (\code{pred_contribs=True}) on all 1,232 test frauds and 20,000 random normal test rows.
+
+%==========================================================================
+\section{Experimental Evaluation}\label{sec:eval}
+All results are on the held-out test part (1,232 frauds) unless stated. Every number is read from the result files by a
+script, so the report matches the code.
+
+\subsection{Tuning results}
+Table~\ref{tab:cv} gives the best settings. The best setting has depth \cvBestDepth, $\eta = \cvBestLR$ and minimum child
+weight \cvBestMCW, with cross-validated PR-AUC \cvBestPR{} $\pm$ \cvBestStd{}; the worst setting reaches \cvWorstPR. The
+spread between the two shows how much tuning matters for this data. Fig.~\ref{fig:loss} shows the training curves of the
+tuned model; early stopping chose \bestRounds{} trees. A validation curve that turns up while the training curve keeps
+falling would signal overfitting.
+
+\begin{table}[t]
+\caption{Cross-validated tuning of XGBoost (top 6 settings)}\label{tab:cv}
+\centering\footnotesize
+\begin{tabular}{@{}cccrrr@{}}
+\toprule
+Depth & $\eta$ & Min.\ child & PR-AUC mean & Std & Trees\\
+\midrule
+\cvRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/loss_curve.png}
+\caption{Loss curve (left) and PR-AUC per boosting round (right) for the tuned XGBoost; dotted line: round chosen by early
+stopping.}\label{fig:loss}
+\end{figure}
+
+\subsection{Comparison with baselines}
+Table~\ref{tab:cmp} compares all methods. The platform flag is precise but finds \platTP{} of \testFrauds{} frauds. R1 finds
+almost all (recall \rOneRec) but \rOneFP{} of its \rOneAlarms{} alarms are false. R2 is precise (\rTwoPrec) but finds about
+half (recall \rTwoRec). Logistic regression reaches PR-AUC \lrPR{} with \lrFP{} false alarms. XGBoost reaches \xgbPR{}
+(\xgbFN{} frauds missed, \xgbFP{} false alarms); on the validation part it scores \xgbValPR, so the result is stable. The
+ROC-AUC column is given because it is the common metric, but at a fraud rate of 0.13\% it should be read together with
+PR-AUC: a false-positive rate of 0.1\% already means about 950 false alarms in the test part. Fig.~\ref{fig:pr} and Fig.~\ref{fig:roc}
+show the curves, and Fig.~\ref{fig:conf} and Table~\ref{tab:conf} the confusion matrices.
+
+\begin{table*}[t]
+\caption{Test results for all methods (\testFrauds{} frauds among 954,393 test transactions)}\label{tab:cmp}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.30\textwidth}rrrrrrr@{}}
+\toprule
+Method & PR-AUC & ROC-AUC & Precision & Recall & TP & FP & FN\\
+\midrule
+\cmpRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{generated/pr_curve.png}
+\caption{Precision-recall curves on the test part. Baselines are single points.}\label{fig:pr}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{generated/roc.png}
+\caption{ROC curves on the test part; the x-axis is logarithmic near zero because only very small false-positive rates are
+usable at this fraud rate.}\label{fig:roc}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{generated/confusion.png}
+\caption{Confusion matrices on the test part (rows: truth, columns: prediction; colour on a log scale).}\label{fig:conf}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Confusion matrices on the test part}\label{tab:conf}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.36\columnwidth}rrrr@{}}
+\toprule
+Method & TN & FP & FN & TP\\
+\midrule
+\confRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Unsupervised detection: Isolation Forest}
+Isolation Forest ranks transactions by how unusual they are, never by the label, so its score measures how far ``unusual''
+coincides with ``fraud'' in PaySim. On all types it reaches PR-AUC \ifAllPR{} (ROC-AUC \ifAllROC); restricted to TRANSFER and
+CASH\_OUT it reaches \ifTCPR{} (ROC-AUC \ifTCROC). With a budget of \ifTCAlarms{} alarms the filtered model catches \ifTCTP{}
+frauds (precision \ifTCPrec, recall \ifTCRec). The silhouette of flagged versus unflagged rows is \ifAllSil{} on all types
+and \ifTCSil{} on the filtered run. The difference between these scores and the supervised ones in Table~\ref{tab:cmp}
+measures what the label adds. One reason to expect a gap: PaySim fraud is defined by a behaviour (emptying an account), not
+by being statistically rare in every column, and large legitimate transfers are also unusual.
+
+\subsection{Robustness: leakage and overfitting}
+\textbf{Label shuffle.} Training and validation labels were permuted at random and the model retrained \shufN{} times. The
+median test PR-AUC is \shufMedian{} (maximum \shufMax), about the fraud rate, against \shufReal{} with real labels. A pipeline
+that leaked the label would still score high with shuffled labels, so the score is earned from the inputs
+(Fig.~\ref{fig:shuf}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{generated/shuffle.png}
+\caption{Label-shuffle check: test PR-AUC with real labels against models trained on randomly permuted labels.}\label{fig:shuf}
+\end{figure}
+
+\textbf{Overfitting.} The same model scored on all three parts (Table~\ref{tab:of}) gives PR-AUC \ofTrain{} on train,
+\ofVal{} on validation and \ofTest{} on test, a gap of \ofGap. The smallest model in the table, which cannot memorize millions
+of rows, reaches \ofSmallTest{} on test; a score close to the full model means the pattern is simple rather than
+memorized.
+
+\begin{table}[t]
+\caption{Overfitting check (PR-AUC on each part)}\label{tab:of}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.42\columnwidth}rrrr@{}}
+\toprule
+Model & Trees & Train & Val & Test\\
+\midrule
+\ofRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation}
+Table~\ref{tab:abl} retrains XGBoost without groups of columns. Removing \code{emptied} alone gives \ablNoEmptied: the model
+recovers the same information from the other balance columns, so \code{emptied} is redundant, not useless. Removing the five
+indicators gives \ablNoInd{} (\ablNoIndExtraFN{} more frauds missed), because the raw balances still let the trees rebuild them.
+Removing every balance column leaves type, time, amount and destination role, and the score falls to \ablNoBal{} (recall
+\ablNoBalRec). That is far above random (0.0013) but far below the full model.
+
+\begin{table}[t]
+\caption{Ablation: XGBoost without groups of columns}\label{tab:abl}
+\centering\footnotesize
+\begin{tabular}{@{}L{0.48\columnwidth}rrrr@{}}
+\toprule
+Columns removed & Inputs & PR-AUC & Recall & Missed\\
+\midrule
+\ablRows
+\bottomrule
+\multicolumn{5}{@{}p{0.94\columnwidth}@{}}{\scriptsize
+\textsuperscript{a}$\Delta_o$, $\Delta_d$, emptied, dest\_both\_zero, balance\_consistent.
+\textsuperscript{b}the five above plus the four raw balances.}\\
+\end{tabular}
+\end{table}
+
+\subsection{Scalability and mining latency}\label{sub:scale}
+We retrain the tuned model with a fixed number of trees on 5\% to 100\% of the training rows (Table~\ref{tab:scale},
+Fig.~\ref{fig:scale}). A \scaleRowRatio-fold increase in rows costs \scaleFitRatio{} times the training time, and test PR-AUC
+moves from \scaleSmallPR{} to \scaleFullPR. Training on the full 4.45 million rows takes \fitFull{}~s, and scoring all
+6.36 million transactions takes \scoreAll{}~s, a throughput of \throughput{} transactions per second on one machine.
+
+\begin{table}[t]
+\caption{Scalability vs training-data volume}\label{tab:scale}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Share & Train rows & Fit (s) & Rows/s scored & PR-AUC\\
+\midrule
+\scaleRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/scalability.png}
+\caption{Training time (left) and test PR-AUC (right) against the number of training rows.}\label{fig:scale}
+\end{figure}
+
+\subsection{Interpretation: SHAP and extracted rules}
+Fig.~\ref{fig:shap} and Table~\ref{tab:shap} show the SHAP values. The three features with the largest mean absolute SHAP are
+\shapTopOne, \shapTopTwo{} and \shapTopThree. The right panel shows direction: each dot is one transaction, its position the
+push on the log-odds, its colour the feature value. Read together with the ablation, the model's decisions rest on the
+balance columns and the transaction type, which matches how PaySim injects fraud.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{generated/shap.png}
+\caption{SHAP values of the tuned XGBoost on all test frauds and 20,000 normal test rows. Left: mean absolute value (global
+importance). Right: one dot per row; positive values push toward fraud.}\label{fig:shap}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Mean SHAP value (log-odds) by feature}\label{tab:shap}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Feature & Mean $|\phi|$ & On frauds & On normal\\
+\midrule
+\shapRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Actionable rules.} Three rules come out of the warehouse and the models and could be applied by the platform:
+(1)~score only TRANSFER and CASH\_OUT, since the other three types never contain fraud (a \code{dim_type} attribute
+\code{is_fraud_eligible} would encode this); (2)~a TRANSFER whose destination balances stay at zero should be held for review
+(rule R2: precision \rTwoPrec, recall \rTwoRec); (3)~the current platform flag should be replaced: it caught \platTP{} of
+\testFrauds{} test frauds and none of the CASH\_OUT frauds.
+
+%==========================================================================
+\section{Reproducibility}\label{sec:repro}
+\textbf{Container.} \code{docker-compose.yml} starts PostgreSQL 16 with the data and SQL folders mounted read-only and 1~GB
+of shared memory. \textbf{One execution script.} \code{setup.ps1} runs nine steps: install packages, start the database, load
+PaySim, generate sources, build the warehouse with dbt (\code{python scripts/run_dbt.py build}) and the scorecard, benchmark and
+OLAP operations, mining, robustness checks, and the evaluation of Section~\ref{sec:eval}; \code{-From N} restarts at a step and
+\code{-SqlEtl} uses the plain-SQL pipeline. \textbf{Determinism.} Every random step uses seed 42. \textbf{README.} The
+repository README lists prerequisites, the one command, expected row counts, and where each table and figure of this report is
+produced. Table~\ref{tab:run} maps each step to its scripts and outputs. \textbf{Report.} \code{report/final/fill_results.py} reads the result files and writes every number and figure into
+this report, so the report cannot drift from the code.
+
+\begin{table}[t]
+\caption{Steps of \code{setup.ps1} (SQL in \code{sql/}, Python in \code{scripts/})}\label{tab:run}
+\centering\scriptsize
+\begin{tabular}{@{}cL{0.43\columnwidth}L{0.45\columnwidth}@{}}
+\toprule
+Step & Scripts & Output\\
+\midrule
+1--2 & \scode{pip install}; \scode{docker compose up} & packages; database ready\\
+3 & \scode{01_paysim_raw.sql} & 6,362,620 staging rows\\
+4 & \scode{generate_sources.py} & 3 sources + ground truth\\
+5 & \scode{07_staging_sources.sql}, \scode{run_dbt.py build}, \scode{09_dq_scorecard.sql} & star schema, 38 tests,
+Table~\ref{tab:dq}\\
+6 & \scode{benchmark.py}, \scode{10_indexes.sql}, \scode{14_olap_operations.sql} & Table~\ref{tab:bench}, OLAP
+operations\\
+7 & \scode{mining_01_prepare.py}, \scode{mining_02_models.py} & split; Table~\ref{tab:cmp} (default models)\\
+8 & \scode{mining_03} to \scode{mining_06} & ablation, overfitting, shuffle, Isolation Forest\\
+9 & \scode{mining_07_evaluation.py} & CV, loss, ROC, confusion, scalability, SHAP\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Discussion and Limitations}
+PaySim is a simulator whose fraud follows one script, and that script leaves a clean trace in the balance columns. We therefore
+read \xgbPR{} as an upper bound that real data is unlikely to reach, and \ablNoBal{} as what remains without balance
+information. Other limits: channel and branch are generated, not observed, so the warehouse demonstrates integration but those
+columns carry no fraud signal; the date is an assumption; the split is random, not temporal, which is the easier test; tuning
+used a sample of the training part; the three user roles are proxy personas, not interviewed practitioners; and a single
+machine is used, so scalability is measured in data volume, not in nodes.
+
+\textbf{Engineering lessons.} Three problems cost the most time and are worth recording. (1)~With PostgreSQL's default
+\code{work_mem} of 4~MB the 6.3-million-row joins spilled to disk and took minutes; 256~MB for the ELT session fixed it.
+(2)~Docker gives a container 64~MB of shared memory by default, and parallel hash joins failed with ``could not resize shared
+memory segment''; \code{shm_size: 1gb} in the Compose file fixed it. A reproducible setup must therefore pin resource settings,
+not only package versions. (3)~Re-running the same code with a newer scikit-learn changed the logistic-regression numbers
+slightly; \code{setup.ps1} therefore saves the installed package versions (\code{results/package_versions.txt}) next to the
+results.
+
+%==========================================================================
+\section{Conclusion}
+We built a warehouse that integrates four sources into a tested star schema, answers the five OLAP operations and five
+benchmark queries, and feeds a mining engine with supervised and unsupervised models. The warehouse part shows that
+measurable quality (ground truth plus automated tests) and the right index matter more than partitioning at this size. The
+mining part shows that a strong score on a simulator must be bounded: label shuffling rules out leakage, the overfitting
+check rules out memorization, and the ablation and SHAP values show the score depends on balance arithmetic. Next steps are
+a temporal split, a cost-based threshold, a pre-aggregated summary table for the full-scan queries, and a test on real or
+less scripted transaction data.
+
+%==========================================================================
+\begin{thebibliography}{9}
+\bibitem{paysim} E. A. Lopez-Rojas, A. Elmir and S. Axelsson, ``PaySim: A financial mobile money simulator for fraud
+detection,'' in \emph{Proc. 28th European Modeling and Simulation Symposium (EMSS)}, Larnaca, Cyprus, 2016.
+\bibitem{kimball} R. Kimball and M. Ross, \emph{The Data Warehouse Toolkit}, 3rd ed. Wiley, 2013.
+\bibitem{xgb} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD},
+2016, pp. 785--794.
+\bibitem{iforest} F. T. Liu, K. M. Ting and Z.-H. Zhou, ``Isolation forest,'' in \emph{Proc. 8th IEEE Int. Conf. Data
+Mining (ICDM)}, 2008, pp. 413--422.
+\bibitem{shap} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in
+Neural Information Processing Systems 30 (NIPS)}, 2017.
+\bibitem{prroc} T. Saito and M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when
+evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol. 10, no. 3, e0118432, 2015.
+\end{thebibliography}
+
+\end{document}

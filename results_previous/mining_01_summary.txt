@@ -1,0 +1,21 @@
+rows: 6,362,620   frauds: 8,213   fraud rate: 0.1291%
+accuracy of 'always not fraud': 99.8709%  (looks great, catches 0 frauds)
+
+split sizes and fraud share (should be about 70/15/15 and equal fraud rate in each):
+          rows  frauds  fraud_pct
+split                            
+train  4453834    5749     0.1291
+val     954393    1232     0.1291
+test    954393    1232     0.1291
+
+fraud by transaction type (all rows):
+              rows  frauds  fraud_pct
+type_name                            
+CASH_IN    1399284       0     0.0000
+CASH_OUT   2237500    4116     0.1840
+DEBIT        41432       0     0.0000
+PAYMENT    2151495       0     0.0000
+TRANSFER    532909    4097     0.7688
+
+feature columns: type_name, hour_of_day, day_no, dest_role, amount, oldbalanceorg, newbalanceorig, oldbalancedest, newbalancedest, orig_delta, dest_delta, emptied, dest_both_zero, balance_consistent
+missing values per column: 0 in total

@@ -1,0 +1,12 @@
+run,trees_used,pr_auc_test,fraud_rate_test
+real labels,20,0.9978,0.0013
+shuffled labels #1,8,0.001,0.0013
+shuffled labels #2,4,0.0205,0.0013
+shuffled labels #3,89,0.0014,0.0013
+shuffled labels #4,1,0.0157,0.0013
+shuffled labels #5,58,0.0008,0.0013
+shuffled labels #6,4,0.0008,0.0013
+shuffled labels #7,7,0.0008,0.0013
+shuffled labels #8,1,0.0016,0.0013
+shuffled labels #9,1,0.0011,0.0013
+shuffled labels #10,2,0.0068,0.0013

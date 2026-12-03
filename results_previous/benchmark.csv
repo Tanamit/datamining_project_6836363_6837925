@@ -1,0 +1,16 @@
+config,query,median_ms
+A_baseline,Q1,5960
+A_baseline,Q2,156.7
+A_baseline,Q3,255.6
+A_baseline,Q4,757.6
+A_baseline,Q5,439.8
+B_indexed,Q1,5699
+B_indexed,Q2,8.2
+B_indexed,Q3,7.3
+B_indexed,Q4,752.7
+B_indexed,Q5,423.3
+C_partitioned,Q1,5864
+C_partitioned,Q2,8.3
+C_partitioned,Q3,8.0
+C_partitioned,Q4,813.9
+C_partitioned,Q5,534.3

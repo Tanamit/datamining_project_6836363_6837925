@@ -1,0 +1,592 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[letterpaper,top=0.75in,bottom=0.9in,left=0.625in,right=0.625in,columnsep=0.25in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{listings}
+\usepackage[hidelinks,pdftitle={Fraud Detection Data Warehouse and Mining on PaySim: Progress Report},pdfauthor={Ekkasith Singmaneechai, Tanamit Ruenjit}]{hyperref}
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,frame=single,framerule=0.3pt,rulecolor=\color{black!50},xleftmargin=2pt,xrightmargin=2pt,aboveskip=3pt,belowskip=3pt,breaklines=true}
+\setcounter{topnumber}{3}\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\dblfloatpagefraction}{0.75}
+
+\emergencystretch=2em
+\setlength{\parindent}{1.0em}
+\setlength{\parskip}{0pt}
+\linespread{0.98}
+
+% --- IEEE-like headings
+\titleformat{\section}{\centering\normalfont\small\scshape}{\thesection.}{0.5em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titleformat{\subsection}{\normalfont\itshape\small}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thetable}{\Roman{table}}
+
+\captionsetup{font=footnotesize,skip=3pt}
+\captionsetup[table]{name=TABLE,labelsep=newline,textfont=sc,justification=centering,position=top}
+\captionsetup[figure]{name=Fig.,labelsep=period,justification=justified}
+
+\newcommand{\code}[1]{{\small\texttt{\detokenize{#1}}}}
+\newcommand{\tc}[1]{{\footnotesize #1}}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{3.5pt}
+
+\title{\Large\bfseries Fraud Detection Data Warehouse and Mining on PaySim:\\ Progress Report}
+\author{}
+\date{}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries Fraud Detection Data Warehouse and Mining on PaySim:\\[2pt] Progress Report}\\[10pt]
+\begin{tabular}{@{}c@{\hspace{3em}}c@{}}
+Ekkasith Singmaneechai & Tanamit Ruenjit\\
+{\small Student ID 6837925} & {\small Student ID 6836363}
+\end{tabular}\\[4pt]
+{\small ITCS544 Data Mining and Data Warehousing, Faculty of ICT, Mahidol University\\
+Progress report, 13 October 2026}
+\end{center}
+\vspace{4pt}
+\noindent\textbf{\textit{Abstract}---}%
+We build an ELT data warehouse in PostgreSQL 16 and a first fraud-mining pipeline on the PaySim mobile-money
+simulator (6,362,620 transactions, 8,213 frauds, 0.129\%). PaySim has no channel, branch or calendar, so we add three
+linked sources with injected quality problems whose exact counts we keep as ground truth. The warehouse is a star
+schema (one fact table, four dimensions, a Type 2 branch dimension), and a scorecard against the ground truth finds
+every injected problem (9 of 9 checks). Five OLAP queries are benchmarked under three physical designs: indexes make
+two of them 19 and 35 times faster, the other three must read every row and do not change, and weekly partitioning
+gives no gain. On a held-out test set, XGBoost reaches a precision-recall AUC of 0.998 against 0.003 for the
+platform's own fraud flag. An ablation shows that this score depends on the simulator's balance arithmetic: without any
+balance column it falls to 0.517. We report both numbers.\\[4pt]
+\noindent\textbf{\textit{Keywords}---}data warehouse, star schema, slowly changing dimension, ETL, OLAP, fraud detection,
+class imbalance, XGBoost
+\vspace{8pt}
+}]
+
+%==========================================================================
+\section{Introduction}
+Mobile-money fraud is rare and costly: in PaySim~\cite{paysim} only 0.129\% of transactions are fraud, so a system that
+never raises an alarm is 99.87\% accurate and useless. This project builds the data warehouse that fraud analysts,
+compliance officers and risk managers would query, and the mining pipeline that scores transactions. This report covers
+the 25\% progress milestone: (II) logical and physical modeling, (III) ETL and data quality, (IV) a benchmark of five OLAP
+queries with indexing and partitioning, and (V) the preliminary mining pipeline with baselines and an ablation study. Fig.~\ref{fig:arch} gives the overview.
+
+Every number in this report is produced by a script in the project repository (\code{sql/} for the warehouse, \code{scripts/}
+for benchmark and mining), run against the full data set in PostgreSQL 16 inside Docker. Section VI lists what remains.
+
+%==========================================================================
+\section{Data Sources and Dimensional Model}
+\subsection{Sources and how they link}
+PaySim has one table, with no channel, branch or dates. The project brief asks for several linked sources, so we
+generated three more with a fixed seed (42). The generator never reads the fraud label, so channel and branch carry no
+planted fraud signal. Table~\ref{tab:src} lists the sources. They link by \code{txn_id} (PaySim row number to the channel
+log), \code{branch_id} (channel log to branch master) and calendar date (derived from \code{step}). Assumption: PaySim
+\code{step} is one hour, and step 1 is mapped to 2025-12-01 00:00, so 743 steps cover 30 days and 23 hours.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig/arch.pdf}
+\caption{Source ERD (top) and the four stages of the pipeline (bottom). Crow's feet mark the ``many'' side. The channel log
+may repeat a \code{txn_id} (duplicates), which the ETL removes.}\label{fig:arch}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Sources and the problems injected into them}\label{tab:src}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.74\columnwidth}@{}}
+\toprule
+Source & Content and injected problems\\
+\midrule
+PaySim & 6,362,620 rows, one per transaction. Nothing injected.\\
+Channel log (two exports) & One row per transaction, split over two files; the second file renames two columns (schema
+drift). 127,252 exact duplicate rows, 190,878 NULL channels, 318,131 lowercase channels, 63,626 branch ids missing from the
+master.\\
+Branch master (JSON) & 500 branches, 600 rows: 100 branches have two versions (region change on a date); 12 regions
+spelled in lowercase.\\
+Holiday calendar & 31 days: Thai public holidays, weekends, and our own payday rule (day 25 and month end).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Four-step design}
+Following the four-step method~\cite{kimball}: \textbf{business process:} mobile-money transactions. \textbf{Grain:} one fact row is one PaySim transaction record.
+\textbf{Dimensions:} time, transaction type, channel, branch. \textbf{Facts:} amount, balances, balance changes, fraud
+flags and three derived indicators. Fig.~\ref{fig:star} shows the star schema; every dimension is flat and joins to the fact
+by a single key.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{fig/star_schema.pdf}
+\caption{Star schema as built (PostgreSQL 16). Row counts are the loaded tables. \code{dim_branch} is Type 2, so one branch
+may have several rows.}\label{fig:star}
+\end{figure*}
+
+\subsection{Bus matrix and hierarchies}
+The warehouse has one business process, so the bus matrix (Table~\ref{tab:bus}) has one row. All four dimensions are
+conformed: they are defined once and any later fact table would reuse them. Table~\ref{tab:hier} gives the roll-up and
+drill-down paths used by the OLAP queries.
+
+\begin{table}[t]
+\caption{Bus matrix}\label{tab:bus}
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Business process & time & type & channel & branch\\
+\midrule
+Mobile-money transaction & X & X & X & X (Type 2)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Dimension hierarchies (coarse to fine)}\label{tab:hier}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.77\columnwidth}@{}}
+\toprule
+Dimension & Hierarchy\\
+\midrule
+dim\_time & week $\rightarrow$ day $\rightarrow$ period of day (night, morning, afternoon, evening) $\rightarrow$ hour; holiday,
+weekend and payday are attributes of the day\\
+dim\_branch & region $\rightarrow$ tier $\rightarrow$ branch\\
+dim\_type, dim\_channel & flat: 5 types (CASH\_IN, CASH\_OUT, DEBIT, PAYMENT, TRANSFER); 4 channels (APP, ATM, AGENT, WEB) plus UNKNOWN\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fact table and additivity}
+Table~\ref{tab:fact} describes the fact columns. Balances are snapshots, so summing them over time is meaningless; amounts
+and balance changes (new minus old, negative means money left the account) are additive; the flags are counted.
+The derived columns are computed once, in the ETL, so each definition lives in one place:
+\code{emptied} is \code{oldbalanceorg > 0 AND newbalanceorig = 0}; \code{dest_both_zero} is both destination balances
+equal to zero; \code{balance_consistent} checks the origin side, \code{|old - amount - new| <= 0.01}, and adds the amount
+for CASH\_IN.
+
+\begin{table}[t]
+\caption{Fact table \code{fact_transaction}: 6,362,620 rows}\label{tab:fact}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.43\columnwidth}>{\raggedright\arraybackslash}p{0.17\columnwidth}>{\raggedright\arraybackslash}p{0.3\columnwidth}@{}}
+\toprule
+Columns & Type & Additivity\\
+\midrule
+txn\_id (PK) & bigint & degenerate dimension\\
+time\_key, type\_key, channel\_key, branch\_key & int (FK) & dimension keys\\
+nameorig, namedest, dest\_role & text & identifiers, MERCHANT or CUSTOMER\\
+amount & numeric(14,2) & additive\\
+old/new balance, origin and destination & numeric(14,2) & non-additive (snapshot)\\
+orig\_delta, dest\_delta & numeric & additive\\
+emptied, dest\_both\_zero, balance\_consistent & boolean & counted\\
+is\_flagged\_fraud, is\_fraud & smallint & counted\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+Table~\ref{tab:dim} gives the loading rule of each dimension. \code{dim_time} is generated from the PaySim step range, not
+read from a file, so it has one row for every simulated hour.
+
+\begin{table}[t]
+\caption{Dimension tables and loading rules}\label{tab:dim}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.2\columnwidth}>{\raggedright\arraybackslash}p{0.74\columnwidth}@{}}
+\toprule
+Dimension (rows) & Key and rules\\
+\midrule
+dim\_time (743) & \code{time_key} = \code{step}. \code{ts} = 2025-12-01 + (step $-$ 1) hours; \code{hour_of_day} = (step $-$ 1) mod 24;
+\code{period_of_day}: night 0--5, morning 6--11, afternoon 12--17, evening 18--23; \code{week_start} = Monday; holiday, weekend
+and payday flags come from the calendar (false when the date is missing).\\
+dim\_type (5) & Surrogate \code{type_key}; one row per distinct PaySim type.\\
+dim\_channel (5) & Surrogate \code{channel_key}; \code{UPPER(TRIM(channel))}; NULL or empty becomes UNKNOWN. Members: AGENT, APP, ATM,
+UNKNOWN, WEB.\\
+dim\_branch (601) & Surrogate \code{branch_key}, business key \code{branch_id}; region fixed with \code{INITCAP(TRIM(...))};
+\code{valid_from}, \code{valid_to}, \code{is_current}; row 0 is UNKNOWN.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Slowly changing dimension: \texorpdfstring{\code{dim_branch}}{dim\_branch}}
+When a branch changes region, the old row is closed and a new row is opened (Type 2), so history is kept. \code{branch_key}
+is a surrogate key, new for each version; \code{branch_id} is the business key. A version is valid from its
+\code{effective_date} until the day before the next version starts (9999-12-31 for the current one). The fact load picks
+the version valid on the transaction date, so a report by region shows the region the branch had at that time. Example:
+branch 3 is in the Northeast until 2025-12-15 and in the South from 2025-12-16, and each version holds the transactions
+of its own period. Row \code{branch_key = 0} is an UNKNOWN member for the 63,626 transactions whose branch is not in the
+master, so they are kept instead of dropped.
+
+The lookup that picks the right version is a range join in the fact load:
+\par\noindent\begin{minipage}{\columnwidth}\begin{lstlisting}[language=SQL]
+LEFT JOIN dim_branch b
+  ON  b.branch_id = c.branch_id
+  AND t.date BETWEEN b.valid_from AND b.valid_to
+\end{lstlisting}\end{minipage}\par\noindent
+
+\subsection{Why there is no account dimension}
+An earlier draft proposed a Type 2 \code{dim_account} on a risk status. We did not build it, for three reasons. (1) There
+is no history to keep: only about 9 thousand of 6.35 million origin accounts appear more than once. (2) Size: the union of
+origin and destination accounts is about 9 million rows, larger than anything else in the schema. (3) Label leakage: a risk
+status derived from the fraud label would be created at the time of the fraud and joined back to that same transaction, so
+any report or model feature built from it would repeat the answer. Account identifiers stay on the fact, and account
+questions use \code{GROUP BY nameorig}. The same rule applies everywhere: nothing derived from the label is used as a
+feature.
+
+\subsection{Physical design as built}
+All money columns are \code{numeric(14,2)}, which stores exact decimals, so sums over millions of rows do not drift as
+floating point would. The fact table has a primary key on \code{txn_id} and four foreign keys; \code{dim_branch} has an index on
+\code{(branch_id, valid_from, valid_to)}, which the ETL uses for the time-range join. The foreign keys are enforced by PostgreSQL, so a fact row cannot point to a missing dimension row; together with the
+row-count reconciliation this is our schema validation. Tuning indexes and partitions are added and measured in Section IV.
+
+%==========================================================================
+\section{ETL and Data Quality}
+\subsection{Pipeline}
+The pipeline is ELT. Files are loaded unchanged into staging tables in PostgreSQL (\code{paysim_raw}, \code{stg_*}), with no
+constraints, so that the ETL can count problems instead of failing or silently dropping rows. One SQL script
+(\code{08_etl.sql}) then runs these steps:
+(1)~load the generator's ground-truth JSON;
+(2)~clean the channel log: rename the drifted columns of the second export, union both exports (\code{UNION} removes exact
+duplicates), apply \code{UPPER(TRIM(...))}, turn NULL or empty channels into UNKNOWN, and add a primary key on \code{txn_id}
+as a guard that fails loudly if any duplicate survives;
+(3)~build \code{dim_branch} (Type 2) with a \code{LEAD()} window over the effective dates, plus the UNKNOWN row;
+(4)~build \code{dim_type} and \code{dim_channel};
+(5)~build \code{dim_time} with \code{generate_series};
+(6)~build the fact table by joining PaySim to the dimensions, with the derived columns;
+(7)~reconcile: the script raises an error unless the fact table has exactly as many rows as \code{paysim_raw}.
+We set \code{work_mem} to 256~MB for this script; with the default 4~MB the 6.3-million-row joins spilled to disk and took
+minutes.
+
+\subsection{Quality metrics before and after cleaning}
+Because we know what was injected, quality is scored against the truth instead of by eye. For each problem,
+Table~\ref{tab:dq} shows the count found in staging before cleaning, the count the generator injected, and the count left
+in the warehouse after cleaning. The last column is the injected rate relative to the 6,362,620 transactions.
+
+\begin{table}[t]
+\caption{Data-quality scorecard (all 9 checks pass)}\label{tab:dq}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\columnwidth}rrrr@{}}
+\toprule
+Problem & Before & Injected & After & Rate\\
+\midrule
+Exact duplicate rows & 127,252 & 127,252 & 0 & 2.0\%\\
+NULL channel & 190,878 & 190,878 & 0\textsuperscript{a} & 3.0\%\\
+Lowercase channel & 318,131 & 318,131 & 0 & 5.0\%\\
+Branch id not in master & 63,626 & 63,626 & 0\textsuperscript{b} & 1.0\%\\
+Lowercase region & 12 & 12 & 0 & --\\
+Branches with 2 versions & 100 & 100 & 100\textsuperscript{c} & --\\
+One current version per branch & -- & 500 & 500 & --\\
+Overlapping versions & -- & 0 & 0 & --\\
+PaySim rows without channel row & 0 & 0 & 0 & --\\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\columnwidth}@{}}{\scriptsize
+\textsuperscript{a}Mapped to channel UNKNOWN (190,878 fact rows).
+\textsuperscript{b}Mapped to the UNKNOWN branch, kept.
+\textsuperscript{c}Kept on purpose: this is the history that Type 2 stores.}
+\end{tabular}
+\end{table}
+
+Every problem was detected exactly (found equals injected), and after cleaning no duplicate, NULL or lowercase value
+remains, every transaction has a branch and a channel, and the fact table holds all 6,362,620 PaySim rows with all 8,213
+fraud labels. Completeness of the channel column goes from 97.0\% non-NULL to 100\%; 3.0\% of fact rows are UNKNOWN, a
+true statement about missing data rather than a guess.
+
+One quality issue is in PaySim itself: the origin balance does not match the amount for 51.2\% of PAYMENT and 88.5\% of
+CASH\_OUT rows. We do not delete these rows (that would remove most of CASH\_OUT and TRANSFER). The
+\code{balance_consistent} flag records them, and the mining step decides what they are worth.
+
+
+\subsection{Execution order and reproducibility}
+The whole warehouse is rebuilt by running scripts in a fixed order (Table~\ref{tab:run}). The ETL script drops and recreates every
+table it builds, so it can be re-run safely, and it stops with an error instead of finishing with wrong data (primary key on
+\code{txn_id}, row-count reconciliation). The generator is seeded, so the sources and the ground truth are identical on
+every machine.
+
+\begin{table}[t]
+\caption{Scripts in execution order (SQL in \code{sql/}, Python in \code{scripts/})}\label{tab:run}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\columnwidth}>{\raggedright\arraybackslash}p{0.47\columnwidth}@{}}
+\toprule
+Script & Purpose\\
+\midrule
+\code{generate_sources.py} & write the three generated sources and \code{dq_ground_truth.json} (seed 42)\\
+\code{01_paysim_raw.sql}\newline\code{07_staging_sources.sql} & load PaySim and the generated sources unchanged into staging\\
+\code{08_etl.sql} & clean, integrate, build dimensions and fact, reconcile\\
+\code{09_dq_scorecard.sql} & Table~\ref{tab:dq}\\
+\code{05_olap_queries.sql} & the five OLAP queries\\
+\code{10_indexes.sql}\newline\code{11_partition.sql} & designs B and C\\
+\code{benchmark.py} & Table~\ref{tab:bench}\\
+\code{mining_01} to \code{03} & export and split; baselines and models; ablation\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Physical Tuning and OLAP Benchmark}
+\subsection{Queries}
+Five queries cover the three user roles. The roles are written from the viewpoints of a fraud analyst, a compliance
+officer and a risk manager; interviews with practitioners are still to be done, so we label these use cases proxy personas.
+Table~\ref{tab:q} lists them.
+
+\begin{table}[t]
+\caption{Benchmark queries}\label{tab:q}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.06\columnwidth}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}p{0.59\columnwidth}@{}}
+\toprule
+ & Role & Question and SQL technique\\
+\midrule
+Q1 & Fraud analyst & Fraud rate by type $\times$ channel $\times$ hour with all subtotals; \code{CUBE}, 3 joins, all rows\\
+Q2 & Fraud analyst & Branches with at least 2 frauds among at least 5 transactions in any 6-hour window of the last 48 hours;
+window \code{SUM} with \code{RANGE}, Type 2 join\\
+Q3 & Compliance & Top 10 branches per week by fraud amount, with the region total; \code{RANK}, \code{SUM OVER}, fraud rows only\\
+Q4 & Compliance & Precision and recall of the platform flag by week and type, with cumulative caught and missed; \code{FILTER},
+running window\\
+Q5 & Risk manager & Fraud rate by period of day for TRANSFER and CASH\_OUT, with lift over the type average\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Method}
+We compare three designs. \textbf{A, baseline:} primary keys only, as the ETL leaves it. \textbf{B, indexes:} an index on
+\code{(time_key)} that also stores \code{branch_key} and \code{is_fraud}, and a partial index on
+\code{(time_key, branch_key)} that stores \code{amount} and contains only the fraud rows (8,213 of 6.36 million).
+
+\par\noindent\begin{minipage}{\columnwidth}\begin{lstlisting}[language=SQL]
+CREATE INDEX ix_fact_time ON fact_transaction
+  (time_key) INCLUDE (branch_key, is_fraud);
+CREATE INDEX ix_fact_fraud ON fact_transaction
+  (time_key, branch_key) INCLUDE (amount)
+  WHERE is_fraud = 1;
+\end{lstlisting}\end{minipage}\par\noindent
+\noindent\textbf{C, partitions:} the fact table range-partitioned on \code{time_key} into five weekly partitions, with the same two
+indexes. For each query and design we run one warm-up and five timed runs of \code{EXPLAIN (ANALYZE, TIMING OFF, BUFFERS)}
+and report the median server-side execution time (the median ignores one unlucky run), with \code{work_mem} 256~MB and JIT
+off. The test machine is [CPU, RAM, disk of the test machine]. PostgreSQL runs in Docker with 1~GB of shared memory.
+
+\subsection{Results}
+Table~\ref{tab:bench} and Fig.~\ref{fig:bench} show the medians. Q2 and Q3 gain from the indexes (19 and 35 times); Q1,
+Q4 and Q5 do not.
+
+\begin{table}[t]
+\caption{Median execution time in ms (5 runs) and speed-up over baseline}\label{tab:bench}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & A baseline & B indexes & C partitions & B vs A & C vs A\\
+\midrule
+Q1 & 5,960 & 5,699 & 5,864 & 1.05$\times$ & 1.02$\times$\\
+Q2 & 156.7 & 8.2 & 8.3 & 19.1$\times$ & 18.9$\times$\\
+Q3 & 255.6 & 7.3 & 8.0 & 35.0$\times$ & 32.0$\times$\\
+Q4 & 757.6 & 752.7 & 813.9 & 1.01$\times$ & 0.93$\times$\\
+Q5 & 439.8 & 423.3 & 534.3 & 1.04$\times$ & 0.82$\times$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/benchmark.pdf}
+\caption{Median time per query under the three designs (log scale). Labels are given for Q2 and Q3, where the design
+matters; Table~\ref{tab:bench} has all values.}\label{fig:bench}
+\end{figure}
+
+The pattern follows how much of the table each query needs. Q2 looks at 48 of 743 hours and Q3 at the 0.13\% of rows that
+are fraud, so the indexes let PostgreSQL skip almost everything: both run as index-only scans. Q1, Q4 and Q5 aggregate all or
+most of the 6.36 million rows, so there is nothing to skip, and their time is the cost of scanning and grouping. Q1 is the
+slowest because the \code{CUBE} builds eight grouping sets from every row. Weekly partitioning did not help any query:
+for Q2 the planner reads only one of the five partitions, but the index already made that cheap, and for the full-scan
+queries the five partitions add overhead (Q5 is 21\% slower than baseline). We keep design B. For Q1, Q4 and Q5 the
+remaining lever is not an index but a pre-aggregated summary table, which we plan to test as design D.
+
+\subsection{What the queries tell the users}
+The queries are not only timed; each answers a question on the real data (Table~\ref{tab:ans}). Each answer is one a user could
+act on: Q4 shows the compliance officer that the platform rule is effectively inactive, and Q5 shows the risk manager that
+the risk is concentrated in a few quiet hours.
+
+\begin{table}[t]
+\caption{Answers returned by the five queries (full data)}\label{tab:ans}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.06\columnwidth}>{\raggedright\arraybackslash}p{0.88\columnwidth}@{}}
+\toprule
+ & Result\\
+\midrule
+Q1 & 897 groups. Overall 0.129\%; TRANSFER 0.769\%; CASH\_OUT 0.184\%.\\
+Q2 & Branch 247 had 3 frauds among 8 transactions (37.5\%) in the 6 hours ending at step 705.\\
+Q3 & Week of 2025-12-01: Branch 212 (East) leads with 27.2 million in fraud amount over 8 transactions; East total 502.2 million.\\
+Q4 & The flag caught 16 frauds, all TRANSFER: precision 100\%, recall 0.39\% of TRANSFER frauds, 0 of 4,116 CASH\_OUT frauds.\\
+Q5 & Night: 25.6\% of TRANSFERs and 15.2\% of CASH\_OUTs are fraud (33 and 83 times the type average); other periods 0.1\% to 0.7\%.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==========================================================================
+\section{Preliminary Mining Pipeline}
+\subsection{Data preparation and split}
+One query joins the fact table to the type and time dimensions and exports one row per transaction. The label is
+\code{is_fraud}. The feature columns are type, hour of day, day number, destination role, amount, the four balances and the
+five derived columns of Section II (18 model inputs after one-hot coding of type). We do \emph{not} export account names
+(identifiers), channel and branch keys (generated at random, so no signal by construction), or anything built from the
+label; a runtime check stops the code if a label column slips into the inputs. The platform's \code{is_flagged_fraud} is kept
+only as a baseline to compare against. Rows are split 70/15/15 into train, validation and test, \emph{stratified} so each
+part has the same fraud rate (seed 42): about 4.45 million, 0.95 million and 0.95 million rows, with 5,749, 1,232 and 1,232
+frauds.
+
+\subsection{Exploratory data analysis}
+The data set is highly imbalanced: 8,213 frauds in 6,362,620 rows (0.129\%), so ``never alarm'' scores 99.8709\% accuracy
+and accuracy is not reported as a result. None of the 18 model inputs has a missing value. Fraud occurs only in TRANSFER and
+CASH\_OUT (Table~\ref{tab:eda}), and a TRANSFER whose destination balances are both zero is fraud 97.46\% of the time. The
+platform's own flag caught 16 of the 8,213 frauds (0.19\%): all in TRANSFER, none among the 4,116 CASH\_OUT frauds (Q4).
+
+\begin{table}[t]
+\caption{Fraud by transaction type (all rows)}\label{tab:eda}
+\centering\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Type & Rows & Frauds & Fraud rate\\
+\midrule
+CASH\_IN & 1,399,284 & 0 & 0\\
+CASH\_OUT & 2,237,500 & 4,116 & 0.184\%\\
+DEBIT & 41,432 & 0 & 0\\
+PAYMENT & 2,151,495 & 0 & 0\\
+TRANSFER & 532,909 & 4,097 & 0.769\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Time behaves differently for counts and for rates. In each type about 1,000 frauds fall in every six-hour period (TRANSFER:
+1,026 at night, 1,034 in the afternoon) while transaction volume swings from 4,002 to 237,028. The fraud rate therefore peaks
+at night (25.6\% of night TRANSFERs, 33 times the type average) only because legitimate traffic disappears. We read this as a
+property of the simulator, not as customer behaviour, and the hour-of-day feature carries little weight in XGBoost (gain
+0.002). Table~\ref{tab:rq} relates these findings to the questions of our proposal.
+
+\begin{table}[t]
+\caption{Preliminary answers to the proposal's questions}\label{tab:rq}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\columnwidth}>{\raggedright\arraybackslash}p{0.49\columnwidth}>{\raggedright\arraybackslash}p{0.31\columnwidth}@{}}
+\toprule
+Question & Evidence & Reading\\
+\midrule
+H1, RQ1 types & TRANSFER 0.769\% and CASH\_OUT 0.184\%; the other three types 0. TRANSFER is 4.2 times riskier per transaction. & Supported\\
+H2, RQ2 emptied & Rule R1 catches 97.7\% of frauds but with 0.7\% precision (176,705 false alarms). XGBoost without \code{emptied}:
+PR-AUC 0.9983 against 0.9978 with it. & Common in fraud, not specific, and redundant for the model\\
+H3, RQ3 time & Rate peaks at night; count per period is flat. & Rate yes, count no; likely simulator effect\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature strategy}
+Features are derived once in the warehouse (Section II-D) and read by the models, so training and querying agree. Trees use
+the raw columns. Logistic regression gets a signed log of the money columns, because amounts are heavily skewed, followed by
+standardization. Planned next: a temporal split, since random splitting is the easier test, and an explicit check that channel
+and branch add nothing, as expected from how they were generated.
+
+\subsection{Baselines and models}
+\textbf{Baselines:} the platform flag; rule R1 (TRANSFER or CASH\_OUT with the sender account emptied); rule R2 (TRANSFER with
+both destination balances zero, from the exploration). \textbf{Models:} logistic regression with balanced class weights;
+XGBoost~\cite{xgb} (histogram trees, depth 6, learning rate 0.1, at most 300 trees, fraud rows weighted by the ratio of
+non-fraud to fraud, early stopping on validation PR-AUC). The decision threshold is chosen on the validation part (best F1)
+and then fixed; the test part is scored once. The main metric is PR-AUC (average precision), because on rare classes it is
+more informative than ROC~\cite{prroc}; we also report precision, recall and F1 at the chosen threshold, and the counts behind
+them.
+
+\subsection{Results}
+Table~\ref{tab:mine} and Fig.~\ref{fig:pr} show the test results (1,232 frauds). The platform flag has perfect precision but
+finds 2 of 1,232 frauds. R1 finds almost all frauds but 176,705 of its 177,908 alarms are false. R2 is precise but finds
+half. Logistic regression reaches 0.902. XGBoost reaches 0.998, with 6 frauds missed and no false alarm; the same model on the
+validation part scores 0.999, so the result is stable. XGBoost's most used features are \code{type_CASH_IN} (a type that never
+contains fraud), \code{orig_delta}, \code{emptied}, \code{balance_consistent} and \code{newbalanceorig}.
+
+To check for overfitting we scored the same model on all three parts: PR-AUC is 0.9991 on train, 0.9991 on validation and 0.9978 on test, a train-to-test gap of 0.0013. A model with only two levels per tree and seven trees, which cannot memorize 4.45 million rows, still reaches 0.9959 on test, so the pattern is simple, not memorized.
+
+To check for label leakage we also shuffled the training and validation labels at random and retrained ten times: the test PR-AUC has a median of about 0.0013 (the fraud rate) and a maximum of 0.0205, against 0.9978 with the real labels, so the high score is earned from the input columns.
+
+\begin{table}[t]
+\caption{Test results (1,232 frauds in the test part)}\label{tab:mine}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\columnwidth}rrrrrr@{}}
+\toprule
+Model & PR-AUC & Prec. & Recall & TP & FP & FN\\
+\midrule
+Platform flag & 0.003 & 1.000 & 0.002 & 2 & 0 & 1,230\\
+Rule R1 (emptied) & 0.007 & 0.007 & 0.977 & 1,203 & 176,705 & 29\\
+Rule R2 (dest. 0 and 0) & 0.475 & 0.976 & 0.486 & 599 & 15 & 633\\
+Logistic regression & 0.902 & 0.830 & 0.991 & 1,221 & 250 & 11\\
+XGBoost & 0.998 & 1.000 & 0.995 & 1,226 & 0 & 6\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig/pr_curve.png}
+\caption{Precision-recall curves on the test part. The closer to the top right, the better. The three baselines are single
+points.}\label{fig:pr}
+\end{figure}
+
+\subsection{Ablation: how much does the score depend on balance arithmetic?}
+Feature importance shows what a model \emph{uses}, not what it \emph{needs}. To test need, we retrain the same XGBoost
+(same split, same settings, same threshold rule) without a group of columns and compare the test scores
+(Table~\ref{tab:abl}).
+
+\begin{table}[t]
+\caption{Ablation: XGBoost without groups of columns (test part)}\label{tab:abl}
+\centering\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.50\columnwidth}rrrr@{}}
+\toprule
+Columns removed & Inputs & PR-AUC & Recall & Missed\\
+\midrule
+none & 18 & 0.9978 & 0.995 & 6\\
+\code{emptied} only & 17 & 0.9983 & 0.995 & 6\\
+5 balance indicators\textsuperscript{a} & 13 & 0.9667 & 0.877 & 151\\
+all 9 balance columns\textsuperscript{b} & 9 & 0.5169 & 0.441 & 689\\
+\bottomrule
+\multicolumn{5}{@{}p{0.94\columnwidth}@{}}{\scriptsize
+\textsuperscript{a}orig\_delta, dest\_delta, emptied, dest\_both\_zero, balance\_consistent.
+\textsuperscript{b}the five above plus the four raw balances.}\\
+\end{tabular}
+\end{table}
+
+Removing \code{emptied} alone changes nothing (the 0.0005 rise is too small to count as a gain): the model recovers the same information from
+\code{orig_delta}, \code{balance_consistent} and \code{newbalanceorig}. So for research question 2, \code{emptied} is
+\emph{redundant} with the other balance columns, not useless. Removing the five indicators costs 0.031 PR-AUC and 145 more
+missed frauds, because the raw balances still let the trees find the pattern. Removing every balance column leaves only
+type, time, amount and destination role, and the score falls to 0.517 (recall 0.441). That is still far above the 0.001 of
+random guessing, but only about half the score of the full model.
+
+\subsection{Limitations}
+PaySim is a simulator and its fraud follows a fixed script: the fraudster takes over an account and empties it, which leaves
+a clean trace in the balance columns. We therefore treat 0.998 as an upper bound that real transaction data is unlikely to
+reach, and 0.517 as the score obtained without balance information. Other limits: the channel and branch columns are
+generated, not observed; the date is an assumption (step 1 = 2025-12-01); the split is random, not temporal; and the use
+cases are proxy personas until we interview a practitioner.
+
+%==========================================================================
+\section{Status and Next Steps}
+Done: star schema and SCD Type 2, ELT with a 9-of-9 scorecard, five OLAP queries benchmarked under three designs, and a
+mining pipeline with baselines and an ablation. Before the presentation (17 November): a pre-aggregated summary table for
+Q1, Q4 and Q5 (design D); an \code{is_fraud_eligible} attribute on \code{dim_type} (only TRANSFER and CASH\_OUT contain
+fraud); a temporal split and a cost-based threshold; a check that channel and branch add no signal; and at least one
+interview with a fraud or compliance practitioner to replace the proxy personas. The final report and repository are due on
+30 November.
+
+\textbf{Live demonstration plan.} (1)~start the database with \code{docker compose up}; (2)~run \code{08_etl.sql} and show the
+row counts; (3)~run the scorecard \code{09_dq_scorecard.sql} and the Type 2 example for branch 3; (4)~run one star query
+and its plan with and without the index; (5)~show \code{benchmark.csv} and \code{mining_02_results.csv}.
+
+%==========================================================================
+\begin{thebibliography}{9}
+\bibitem{paysim} E. A. Lopez-Rojas, A. Elmir and S. Axelsson, ``PaySim: A financial mobile money simulator for fraud
+detection,'' in \emph{Proc. 28th European Modeling and Simulation Symposium (EMSS)}, Larnaca, Cyprus, 2016.
+\bibitem{kimball} R. Kimball and M. Ross, \emph{The Data Warehouse Toolkit}, 3rd ed. Wiley, 2013.
+\bibitem{xgb} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD},
+2016, pp. 785--794.
+\bibitem{prroc} T. Saito and M. Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when
+evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol. 10, no. 3, e0118432, 2015.
+\end{thebibliography}
+
+\end{document}

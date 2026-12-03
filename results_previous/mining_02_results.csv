@@ -1,0 +1,11 @@
+model,split,pr_auc,precision,recall,f1,tp,fp,fn,threshold
+platform flag,val,0.0013,0.0,0.0,0.0,0,0,1232,1.0
+platform flag,test,0.0029,1.0,0.0016,0.0032,2,0,1230,1.0
+rule R1 (transfer/cash-out + emptied),val,0.0067,0.0068,0.9805,0.0134,1208,177289,24,1.0
+rule R1 (transfer/cash-out + emptied),test,0.0066,0.0068,0.9765,0.0134,1203,176705,29,1.0
+rule R2 (transfer + dest both zero),val,0.4888,0.9747,0.5008,0.6617,617,16,615,1.0
+rule R2 (transfer + dest both zero),test,0.475,0.9756,0.4862,0.649,599,15,633,1.0
+logistic regression,val,0.8962,0.8237,0.9935,0.9007,1224,262,8,0.9878
+logistic regression,test,0.9023,0.83,0.9911,0.9034,1221,250,11,0.9878
+XGBoost,val,0.9991,1.0,0.9968,0.9984,1228,0,4,0.7472
+XGBoost,test,0.9978,1.0,0.9951,0.9976,1226,0,6,0.7472

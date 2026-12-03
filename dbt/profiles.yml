@@ -1,0 +1,15 @@
+# Connection to the Docker PostgreSQL (port 5432 is published by docker-compose.yml).
+# Values come from environment variables when set, otherwise the defaults in .env.example.
+paysim_dw:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DW_HOST', 'localhost') }}"
+      port: "{{ env_var('DW_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER', 'dw') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'dwpass') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'dw') }}"
+      schema: public
+      threads: 4
+      connect_timeout: 30

@@ -1,0 +1,14 @@
+# dbt project: the same ELT as sql/08_etl.sql, written as dbt models + automated tests.
+# Run from the project root:   python scripts/run_dbt.py build
+name: paysim_dw
+version: "1.0.0"
+config-version: 2
+profile: paysim_dw
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages", "logs"]
+
+models:
+  paysim_dw:
+    +materialized: table

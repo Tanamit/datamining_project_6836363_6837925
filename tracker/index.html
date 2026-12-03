@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เส้นทางโปรเจกต์ตรวจจับการโกง</title>
+<meta name="description" content="หน้าติดตามความคืบหน้าโปรเจกต์ ITCS544 อธิบายทีละขั้นให้เด็กประถมอ่านรู้เรื่อง">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#path">ข้ามไปที่รายการขั้นตอน</a>
+
+<div class="frame">
+  <header class="masthead">
+    <h1>เส้นทางโปรเจกต์ตรวจจับการโกง</h1>
+    <p>เรากำลังสอนคอมพิวเตอร์ให้ช่วยหาการโอนเงินที่เป็นการโกง ทั้งหมดมี 8 ขั้น กดชื่อขั้นเพื่ออ่านคำอธิบาย กดป้ายสถานะด้านข้างเพื่อเปลี่ยนว่าทำถึงไหนแล้ว</p>
+    <div class="tools">
+      <button class="btn" id="open-all" type="button">เปิดอ่านทุกขั้น</button>
+      <button class="btn" id="close-all" type="button">ปิดทุกขั้น</button>
+      <button class="btn" id="reset-all" type="button">ล้างที่ติ๊กไว้ทั้งหมด</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <ol class="path" id="path">
+
+      <!-- ===== ขั้น 1 ===== -->
+      <li class="step" data-step="1" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">1</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b1"><span class="t">หาของมาเล่น</span><span class="s">หาสมุดจดการโอนเงินมาให้นักสืบฝึก</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b1" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>ลองนึกถึงสมุดเล่มใหญ่มากที่จดว่า ใครให้เงินใคร ตอนไหน เท่าไร หนึ่งบรรทัดคือการให้เงินหนึ่งครั้ง สมุดของเรามี <b>6,362,620 บรรทัด</b> ถ้าอ่านบรรทัดละหนึ่งวินาทีโดยไม่หยุดพักเลย จะอ่านจบใน 74 วัน</p>
+            <p>ในสมุดมีบรรทัดของ "คนโกง" ปนอยู่ <b>8,213 บรรทัด</b> นับเป็น 1 บรรทัดในทุก 775 บรรทัด เหมือนมีลูกอมอยู่ในถุง 775 เม็ด แล้วมีแค่เม็ดเดียวที่เป็นรสพริก</p>
+            <p>เราทำสมุดเพิ่มอีกสองเล่มด้วยตัวเอง เล่มแรกบอกว่าแต่ละครั้งโอนผ่านช่องทางไหน (ตู้ เว็บ หน้าสาขา) เล่มที่สองเป็นรายชื่อสาขา และเราใส่ความผิดพลาดลงไปโดยตั้งใจ เพื่อเอาไว้ฝึกล้างในขั้นที่ 3</p>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ธนาคารจริงเก็บสมุดของลูกค้าเป็นความลับ ไม่ให้ใครดู เหมือนครูไม่เอาข้อสอบจริงมาให้ซ้อม ครูจะทำข้อสอบจำลองที่หน้าตาเหมือนของจริง เราก็ใช้สมุดจำลองที่มีคนสร้างขึ้นให้ใกล้เคียงของจริงเหมือนกัน</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>ได้ของฝึกครบชุด และที่สำคัญ เรามี "เฉลย" ว่าบรรทัดไหนโกงจริง กับเรารู้เป๊ะว่าใส่ความผิดพลาดไปกี่จุด จึงตรวจได้ว่าคอมพิวเตอร์ทำถูกหรือผิด</p>
+          </section>
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> PaySim (ข้อมูลธุรกรรมจำลอง 6,362,620 รายการ ฉลากโกง 8,213 รายการ = 0.129%) และสคริปต์ <code>generate_sources.py</code> ที่สร้างไฟล์ช่องทางกับไฟล์สาขาพร้อมความผิดพลาดที่จงใจใส่</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 2 ===== -->
+      <li class="step" data-step="2" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">2</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b2"><span class="t">ทำตู้เก็บของให้เป็นระเบียบ</span><span class="s">เก็บใบเสร็จให้หยิบง่าย ไม่เขียนซ้ำ</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b2" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>ถ้าทุกใบเสร็จต้องเขียนยาวๆ ว่า "ตู้ ATM สาขาลาดพร้าว ภาคกลาง ตอนบ่ายสามโมง" ซ้ำ 6 ล้านครั้ง สมุดจะหนาและเปลืองที่มาก เราจึงทำตู้ลิ้นชักเล็กๆ 4 ใบ</p>
+            <ul>
+              <li><b>ลิ้นชักเวลา</b> เก็บว่าเป็นวันไหน ชั่วโมงไหน</li>
+              <li><b>ลิ้นชักชนิด</b> เก็บว่าเป็นการโอน ถอนเงิน ฝากเงิน หรือจ่ายค่าของ</li>
+              <li><b>ลิ้นชักช่องทาง</b> เก็บว่าทำผ่านตู้ เว็บ หรือหน้าสาขา</li>
+              <li><b>ลิ้นชักสาขา</b> เก็บชื่อสาขาและภาคที่สาขาอยู่</li>
+            </ul>
+            <p>ใบเสร็จแต่ละใบเขียนแค่ "เลขของลิ้นชัก" กับจำนวนเงิน กองใบเสร็จวางอยู่ตรงกลาง ลิ้นชักล้อมรอบเหมือนแฉกของดาว</p>
+            <p>ลิ้นชักสาขามีเรื่องพิเศษ ถ้าสาขาหนึ่งย้ายไปอยู่อีกภาค เราไม่ทิ้งป้ายเก่า แต่เก็บป้ายใหม่เพิ่มอีกใบ ใบเสร็จเก่าชี้ที่ป้ายเก่า ใบเสร็จใหม่ชี้ที่ป้ายใหม่ เราจึงตอบได้ว่า "ตอนนั้นสาขานี้อยู่ภาคไหน"</p>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ได้สามอย่าง ประหยัดที่เก็บ เพราะไม่เขียนชื่อยาวซ้ำๆ ถามคำถามได้เร็ว เช่น อยากรู้ว่า "ตอนกี่โมงมีคนโกงบ่อย" ก็เปิดแค่ลิ้นชักเวลา และถ้าอยากแก้ชื่อสาขา แก้ที่ลิ้นชักใบเดียว ไม่ต้องไล่แก้ 6 ล้านใบ</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <div class="table-wrap">
+              <table class="facts">
+                <thead><tr><th>ของในตู้</th><th class="n">จำนวน</th><th>หมายเหตุ</th></tr></thead>
+                <tbody>
+                  <tr><td>ใบเสร็จ</td><td class="n">6,362,620</td><td>เท่ากับสมุดต้นฉบับพอดี ไม่หายสักใบ</td></tr>
+                  <tr><td>ลิ้นชักเวลา</td><td class="n">743</td><td>หนึ่งช่องต่อหนึ่งชั่วโมง รวมประมาณ 31 วัน</td></tr>
+                  <tr><td>ลิ้นชักชนิด</td><td class="n">5</td><td>การโอน ถอนเงิน ฝากเงิน และอื่นๆ</td></tr>
+                  <tr><td>ลิ้นชักช่องทาง</td><td class="n">5</td><td>รวมช่อง "ไม่ทราบ" ไว้ด้วย</td></tr>
+                  <tr><td>ลิ้นชักสาขา</td><td class="n">601</td><td>500 สาขา + 100 ป้ายใหม่ของสาขาที่ย้าย + 1 ช่อง "ไม่ทราบสาขา"</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> star schema คือตารางข้อเท็จจริง <code>fact_transaction</code> ล้อมด้วย <code>dim_time</code>, <code>dim_type</code>, <code>dim_channel</code>, <code>dim_branch</code> โดย <code>dim_branch</code> เก็บประวัติแบบ SCD Type 2 อยู่ในฐานข้อมูล PostgreSQL 16</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 3 ===== -->
+      <li class="step" data-step="3" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">3</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b3"><span class="t">ล้างและคัดของให้สะอาด</span><span class="s">หาความผิดพลาดในสมุด แก้ แล้วนับว่าเจอครบไหม</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b3" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>ก่อนเอาของเข้าตู้ ต้องตรวจก่อนว่ามีอะไรผิดปกติ เหมือนคุณครูตรวจกระเป๋านักเรียนก่อนเข้าห้อง เราใส่ความผิดพลาดไว้ในสมุด 2 เล่มแล้ว ทีนี้ไปตามหาให้เจอ</p>
+            <div class="table-wrap">
+              <table class="facts">
+                <thead><tr><th>ความผิดพลาด</th><th class="n">ที่ใส่ไว้</th><th>เราแก้ยังไง</th></tr></thead>
+                <tbody>
+                  <tr><td>ใบเสร็จถ่ายสำเนาซ้ำ</td><td class="n">127,252</td><td>เก็บไว้ใบเดียว</td></tr>
+                  <tr><td>ช่องทางเว้นว่าง</td><td class="n">190,878</td><td>เขียนว่า "ไม่ทราบ" แต่ไม่ทิ้งใบเสร็จ เพราะเงินถูกโอนจริง</td></tr>
+                  <tr><td>ช่องทางเขียนตัวเล็ก เช่น atm</td><td class="n">318,131</td><td>เปลี่ยนเป็นตัวใหญ่ ATM</td></tr>
+                  <tr><td>สาขาที่ไม่มีในรายชื่อ</td><td class="n">63,626</td><td>ให้ไปอยู่ช่อง "ไม่ทราบสาขา"</td></tr>
+                  <tr><td>ชื่อภาคเขียนตัวเล็ก</td><td class="n">12</td><td>เขียนให้เหมือนที่อื่น</td></tr>
+                  <tr><td>สาขาที่ย้ายภาค</td><td class="n">100</td><td>ไม่ใช่ของเสีย แต่ต้องเก็บ 2 ป้าย</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ถ้านับเงินในกระปุกแล้วมีเหรียญซ้ำ จะนับสองรอบ ยอดเลยผิด ถ้า "atm" กับ "ATM" ถูกมองเป็นของคนละอย่าง คำตอบก็จะแยกกองผิด และนักสืบคอมพิวเตอร์ที่เรียนจากสมุดสกปรกก็จะเรียนผิดๆ ไปด้วย</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>เพราะเรารู้เฉลยว่าใส่ผิดไว้กี่จุด เราจึงเทียบได้ว่า "ที่ตรวจเจอ" เท่ากับ "ที่ใส่ไว้" ไหม ผลคือตรงกันทุกข้อ ผ่านการตรวจ <b>9 ข้อจาก 9 ข้อ</b> ใบเสร็จไม่หายและไม่เกินมา</p>
+          </section>
+
+          <div class="demo" id="demo-clean">
+            <h3>ลองเอง: ช่วยล้างใบเสร็จ</h3>
+            <p class="how">มีใบเสร็จ 6 ใบ ใบที่มีกรอบสีแดงมีปัญหา กดปุ่มสีเหลืองบนใบนั้นเพื่อแก้ แก้ให้ครบทุกใบ</p>
+            <div class="row"><span class="counter" id="clean-left" aria-live="polite">ปัญหาที่เหลือ: 4</span><button class="btn" id="clean-reset" type="button">เริ่มใหม่</button></div>
+            <ul class="cards" id="clean-cards"></ul>
+            <p class="result" id="clean-result" aria-live="polite"></p>
+          </div>
+
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> ETL แบบโหลดก่อนแล้วค่อยแปลงใน PostgreSQL (staging แล้วจึงเข้าตารางจริง) และตารางคะแนนคุณภาพข้อมูล <code>09_dq_scorecard.sql</code> ที่เทียบกับค่าที่ตัวสร้างข้อมูลบันทึกไว้ ได้ PASS ทั้ง 9 ข้อ</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 4 ===== -->
+      <li class="step" data-step="4" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b4"><span class="t">แข่งหาของให้เร็ว</span><span class="s">ทำให้ตอบคำถามเร็วขึ้นด้วย "สารบัญ"</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b4" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>เราตั้งคำถาม 5 ข้อที่คนทำงานจริงอยากรู้ แล้วจับเวลาว่าตู้ตอบเสร็จใน<b>กี่วินาที</b> และลองจัดตู้ 3 แบบ</p>
+            <ul>
+              <li><b>แบบ A</b> ตู้ธรรมดา ไม่มีอะไรเพิ่ม</li>
+              <li><b>แบบ B</b> ใส่ "สารบัญ" เหมือนสารบัญท้ายหนังสือ เปิดดูแล้วกระโดดไปหน้าที่ต้องการได้เลย</li>
+              <li><b>แบบ C</b> แบ่งตู้เป็น 5 เล่มตามสัปดาห์</li>
+            </ul>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ถ้าถามแล้วต้องรอนาน คนจะเลิกถาม คนที่คอยจับตาการโกงต้องได้คำตอบทันที ไม่ใช่รอไปกินข้าวกลับมาค่อยเห็น</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>สารบัญช่วยมากเมื่อต้องหา "เฉพาะบางส่วน" แต่ไม่ช่วยเมื่อต้อง "นับทุกอย่าง" เพราะยังไงก็ต้องอ่านทุกใบอยู่ดี ส่วนการแบ่งเป็น 5 เล่มไม่ได้เร็วกว่าสารบัญ บางข้อช้ากว่าด้วย เราจึงเลือก<b>แบบ B</b></p>
+            <div class="table-wrap">
+              <table class="facts">
+                <thead><tr><th>คำถาม</th><th class="n">ตู้ธรรมดา</th><th class="n">มีสารบัญ</th><th class="n">เร็วขึ้น</th></tr></thead>
+                <tbody>
+                  <tr><td>ข้อ 1 โกงบ่อยแค่ไหน แยกตามชนิด ช่องทาง ชั่วโมง</td><td class="n">5.96 วินาที</td><td class="n">5.70 วินาที</td><td class="n">เท่าเดิม</td></tr>
+                  <tr><td>ข้อ 2 สาขาไหนมีโกงถี่ๆ ใน 6 ชั่วโมงล่าสุด</td><td class="n">0.157 วินาที</td><td class="n">0.008 วินาที</td><td class="n"><b>19 เท่า</b></td></tr>
+                  <tr><td>ข้อ 3 10 สาขาที่เสียเงินจากการโกงมากสุดในแต่ละสัปดาห์</td><td class="n">0.256 วินาที</td><td class="n">0.007 วินาที</td><td class="n"><b>35 เท่า</b></td></tr>
+                  <tr><td>ข้อ 4 ระบบเตือนเดิมจับโกงได้เท่าไรในแต่ละสัปดาห์</td><td class="n">0.758 วินาที</td><td class="n">0.753 วินาที</td><td class="n">เท่าเดิม</td></tr>
+                  <tr><td>ข้อ 5 กลางคืนโกงบ่อยกว่ากลางวันไหม</td><td class="n">0.440 วินาที</td><td class="n">0.423 วินาที</td><td class="n">เท่าเดิม</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="demo" id="demo-boxes">
+            <h3>ลองเอง: เปิดกล่องหาของ</h3>
+            <p class="how">มี 40 กล่อง ของที่ต้องหาอยู่ในกล่องกรอบแดง (กล่องที่ 29) เลือกว่าให้หา "ของชิ้นเดียว" หรือ "นับของทุกกล่อง" แล้วกดว่าจะทำแบบไม่มีสารบัญหรือมีสารบัญ</p>
+            <div class="row">
+              <div class="seg" role="group" aria-label="เลือกงาน">
+                <button type="button" id="bx-find" aria-pressed="true">หาของชิ้นเดียว</button>
+                <button type="button" id="bx-count" aria-pressed="false">นับของทุกกล่อง</button>
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn" id="bx-run-no" type="button">ไม่มีสารบัญ</button>
+              <button class="btn" id="bx-run-yes" type="button">มีสารบัญ</button>
+            </div>
+            <div class="boxes" id="boxes" aria-hidden="true"></div>
+            <p class="result" id="bx-result" aria-live="polite">เลือกงาน แล้วกดปุ่มด้านบน</p>
+          </div>
+
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> OLAP benchmark ด้วย <code>benchmark.py</code> วัดค่ากลางของ 5 รอบ เทียบ A (ไม่มีอะไรเพิ่ม), B (index), C (partition รายสัปดาห์) ข้อ 2 และ 3 เร็วขึ้น 19.1 และ 35.0 เท่า ข้อ 1, 4, 5 ต้องกวาดทั้งตาราง index จึงไม่ช่วย</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 5 ===== -->
+      <li class="step" data-step="5" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">5</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b5"><span class="t">ฝึกนักสืบหาของไม่ดี</span><span class="s">สอนคอมพิวเตอร์ให้ชี้ว่าบรรทัดไหนน่าจะเป็นการโกง</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b5" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>เราสังเกตก่อนว่าการโกงเกิดแค่ 2 แบบ คือ "โอนเงินไปบัญชีอื่น" กับ "ถอนเป็นเงินสด" ส่วนการฝากเงินหรือจ่ายค่าของ ไม่มีการโกงเลยสักครั้ง ระบบเตือนที่มีอยู่เดิมจับได้แค่ <b>16 ครั้งจาก 8,213</b></p>
+            <p>แล้วเราก็ฝึกนักสืบหลายแบบมาแข่งกัน โดยให้ดูเบาะแสของแต่ละบรรทัด เช่น เงินในบัญชีก่อนและหลัง จำนวนเงิน ชั่วโมงที่ทำ</p>
+            <p><b>เรื่องสำคัญ:</b> ถ้านักสืบขี้เกียจตอบว่า "ปกติทุกบรรทัด" จะตอบถูก 99.87% แต่หาคนโกงไม่ได้สักคน เพราะฉะนั้น "ถูกกี่เปอร์เซ็นต์" ใช้วัดนักสืบไม่ได้ เราวัดสองอย่างแทน จับคนโกงได้กี่คน และร้องเตือนผิดกี่ครั้ง</p>
+            <p>เราแบ่งสมุดเป็น 3 กอง กองฝึก 70% กองซ้อม 15% และกอง "ข้อสอบจริง" 15% ที่ล็อกไว้ ไม่ให้นักสืบแอบดูตอนฝึก แต่ละกองมีสัดส่วนคนโกงเท่ากัน</p>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ระบบเตือนเดิมพลาดเกือบทั้งหมด ถ้าธนาคารไม่มีเครื่องมือที่ดีกว่านี้ ก็ปล่อยให้โกงผ่านไปเกือบหมด และต้องมีกองข้อสอบที่ล็อกไว้ เพราะถ้านักสืบเห็นเฉลย เขาจะท่องจำแทนที่จะเข้าใจ คะแนนที่ได้ก็ไม่จริง</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>ข้อสอบจริงมีการโกง <b>1,232 ครั้ง</b> ดูว่าแต่ละนักสืบทำได้แค่ไหน</p>
+            <div class="table-wrap">
+              <table class="facts">
+                <thead><tr><th>นักสืบ</th><th class="n">จับได้</th><th class="n">ร้องเตือนผิด</th><th class="n">พลาด</th><th class="n">คะแนน (เต็ม 1)</th></tr></thead>
+                <tbody>
+                  <tr><td>ระบบเตือนเดิม</td><td class="n">2</td><td class="n">0</td><td class="n">1,230</td><td class="n">0.003</td></tr>
+                  <tr><td>กฎข้อ 1: บัญชีผู้ส่งเงินหมดเกลี้ยง</td><td class="n">1,203</td><td class="n">176,705</td><td class="n">29</td><td class="n">0.007</td></tr>
+                  <tr><td>กฎข้อ 2: บัญชีผู้รับเป็น 0 ทั้งก่อนและหลัง</td><td class="n">599</td><td class="n">15</td><td class="n">633</td><td class="n">0.475</td></tr>
+                  <tr><td>นักสืบมือใหม่ (แบบง่าย)</td><td class="n">1,221</td><td class="n">250</td><td class="n">11</td><td class="n">0.902</td></tr>
+                  <tr><td><b>นักสืบฝึกหนัก</b></td><td class="n"><b>1,226</b></td><td class="n"><b>0</b></td><td class="n"><b>6</b></td><td class="n"><b>0.998</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:10px">คะแนนดูทั้งสองด้านพร้อมกัน คือจับได้ครบและไม่ร้องเตือนผิด เต็ม 1 ถ้าเดาสุ่มจะได้ราว 0.001</p>
+          </section>
+
+          <div class="demo" id="demo-dots">
+            <h3>ลองเอง: หาจุดแดงในหนึ่งพันจุด</h3>
+            <p class="how">จุดสีเทา 999 จุดคือการโอนปกติ จุดสีแดง 1 จุดคือการโกง ลองเรียกนักสืบทีละแบบ</p>
+            <div class="row">
+              <button class="btn" id="dt-lazy" type="button">นักสืบขี้เกียจ</button>
+              <button class="btn" id="dt-hasty" type="button">นักสืบใจร้อน</button>
+              <button class="btn" id="dt-good" type="button">นักสืบที่ฝึกแล้ว</button>
+              <button class="btn" id="dt-again" type="button">สุ่มจุดใหม่</button>
+            </div>
+            <div class="dots" id="dots" aria-hidden="true"></div>
+            <div class="key"><span><i style="background:var(--line)"></i>การโอนปกติ</span><span><i style="background:var(--tomato)"></i>การโกง</span></div>
+            <p class="result" id="dt-result" aria-live="polite">กดเรียกนักสืบหนึ่งคน</p>
+          </div>
+
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> baseline 3 แบบ (platform flag, rule R1, rule R2), logistic regression (นักสืบมือใหม่), XGBoost (นักสืบฝึกหนัก) แบ่งข้อมูลแบบ stratified 70/15/15 (seed 42) วัดด้วย PR-AUC, precision, recall บนชุดทดสอบ สคริปต์ <code>mining_01_prepare.py</code> และ <code>mining_02_models.py</code></p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 6 ===== -->
+      <li class="step" data-step="6" data-status="done">
+        <div class="node" aria-hidden="true"><span class="num">6</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b6"><span class="t">ตรวจว่านักสืบเก่งจริงหรือโกง</span><span class="s">คะแนน 0.998 ดีเกินไป จึงต้องสงสัยตัวเอง</span></button></h2>
+          <button class="chip" type="button" data-s="done"><span class="dot"></span><span class="lbl">เสร็จแล้ว</span></button>
+        </div>
+        <div class="detail" id="b6" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>ถ้านักเรียนทำข้อสอบได้เกือบเต็ม ครูที่ดีจะสงสัยก่อนว่า เด็กแอบดูเฉลยหรือเปล่า เราทำแบบเดียวกัน ตรวจ 3 อย่าง</p>
+            <ul>
+              <li><b>ตรวจ 1: ซ่อนเบาะแส</b> ดูว่านักสืบพึ่งเบาะแสไหนมากที่สุด</li>
+              <li><b>ตรวจ 2: เทียบคะแนนซ้อมกับคะแนนสอบ</b> ถ้าท่องจำ คะแนนซ้อมจะสูงมากแต่คะแนนสอบจะตก ผลคือ ซ้อม 0.9991 สอบ 0.9978 แทบไม่ต่างกัน เรายังลองสร้างนักสืบแบบเล็กจิ๋ว มีแผนผังตัดสินใจแค่ 7 แผน แต่ละแผนถามแค่ 2 ข้อ ก็ยังได้ 0.9959 แปลว่างานนี้ง่ายมากเมื่อมีเบาะแสเหล่านั้น</li>
+              <li><b>ตรวจ 3: สลับเฉลย</b> สุ่มสลับป้าย "โกง/ไม่โกง" ให้มั่ว แล้วให้ฝึกใหม่ ถ้าคะแนนยังสูงแปลว่าแอบรู้คำตอบ ผลคือคะแนนตกเหลือ 0.0013 (ทดลอง 10 ครั้ง สูงสุดแค่ 0.0205) เท่ากับการเดาสุ่ม</li>
+            </ul>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>คะแนนสูงเกินไปอาจแปลว่า "ข้อสอบง่ายเกินไป" หรือ "เฉลยรั่ว" ไม่ใช่ "นักสืบเก่ง" เสมอไป ต้องตรวจให้แน่ใจก่อนบอกใครว่าได้ผลดี</p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>นักสืบไม่ได้แอบดูเฉลย แต่เราค้นพบเรื่องที่ต้องบอกตรงๆ ด้วย</p>
+          </section>
+          <div class="aside-note">
+            <p><strong>ข้อควรระวัง:</strong> ข้อมูลนี้ถูกสร้างจากโปรแกรมจำลอง ในสมุดจำลอง ตอนมีการโกง เงินในบัญชีมักถูกดึงออกจนหมด และตัวเลขเงินก่อน/หลังมักบวกลบไม่ลงตัว คนโกงในโลกจริงไม่ทิ้งร่องรอยชัดแบบนี้ ดังนั้นคะแนนสูงนี้บอกว่า "ในสมุดจำลอง งานนี้ทำได้" ยังไม่ได้บอกว่าในธนาคารจริงจะได้ผลเท่ากัน เราจะเขียนข้อนี้ไว้ในรายงานตรงๆ</p>
+          </div>
+
+          <div class="demo" id="demo-clues">
+            <h3>ลองเอง: ซ่อนเบาะแสแล้วดูว่าคะแนนตกเท่าไร</h3>
+            <p class="how">เลือกหนึ่งข้อ แถบด้านล่างจะแสดงคะแนนของนักสืบฝึกหนัก (เต็ม 1)</p>
+            <div class="pick" id="clue-pick" role="group" aria-label="เลือกเบาะแสที่จะซ่อน"></div>
+            <div class="gauge-track"><div class="gauge-fill" id="gauge"></div></div>
+            <div class="gauge-scale"><span>0</span><span>0.5</span><span>1</span></div>
+            <p class="result" id="clue-result" aria-live="polite"></p>
+          </div>
+
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> ablation study (<code>mining_03_ablation.py</code>), การตรวจ overfit เทียบ train/validation/test (<code>mining_04_overfit_check.py</code>), label-shuffle test (<code>mining_05_shuffle_check.py</code>) เบาะแส "บัญชีหมดเกลี้ยง" คือคอลัมน์ <code>emptied</code> และข้อจำกัดคือ simulator artifact</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 7 ===== -->
+      <li class="step" data-step="7" data-status="doing">
+        <div class="node" aria-hidden="true"><span class="num">7</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b7"><span class="t">เขียนรายงาน</span><span class="s">เล่าทุกอย่างลงกระดาษ ไม่เกิน 8 หน้า</span></button></h2>
+          <button class="chip" type="button" data-s="doing"><span class="dot"></span><span class="lbl">กำลังทำ</span></button>
+        </div>
+        <div class="detail" id="b7" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>เหมือนทำสมุดรายงานส่งครู เล่าว่าเราทำอะไรไปบ้าง ได้ผลอะไร ใส่ตารางและรูปประกอบ ตอนนี้มี 2 ไฟล์ที่เนื้อหาเหมือนกัน ไฟล์ PDF 6 หน้า และไฟล์ Word 7 หน้า ครูกำหนดไว้ไม่เกิน 8 หน้า</p>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>งานที่ทำเก่งแค่ไหน ถ้าคนอ่านไม่เข้าใจ ก็เหมือนไม่ได้ทำ รายงานคือสิ่งที่ครูใช้ให้คะแนน 25% ของวิชานี้ และต้องส่ง<b>วันอังคารที่ 13 ตุลาคม 2026</b></p>
+          </section>
+          <section class="q">
+            <h3>เราได้อะไร</h3>
+            <p>ได้รายงานที่ตัวเลขทุกตัวตรวจกับผลที่รันจริงแล้ว เหลือสิ่งที่ต้องทำเองอีก 2 อย่าง ดูในกล่อง "งานที่ยังเหลือ" ด้านข้าง คือใส่สเปกเครื่องที่ใช้ทดสอบลงช่องสีเหลือง และรันคำสั่งตรวจ 2 ประโยคที่ยังไม่ได้ยืนยันกับเครื่องของเรา</p>
+          </section>
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> Progress Report 25% รูปแบบ IEEE/ACM สองคอลัมน์ ไม่เกิน 8 หน้า ไฟล์ <code>ITCS544_Progress_Report.pdf</code> และ <code>.docx</code> กำหนดส่ง 13 ตุลาคม 2026</p>
+        </div>
+      </li>
+
+      <!-- ===== ขั้น 8 ===== -->
+      <li class="step" data-step="8" data-status="todo">
+        <div class="node" aria-hidden="true"><span class="num">8</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+        <div class="head">
+          <h2><button class="toggle" type="button" aria-expanded="false" aria-controls="b8"><span class="t">เตรียมโชว์สด</span><span class="s">สาธิตให้ครูดูว่าทุกอย่างทำงานจริง</span></button></h2>
+          <button class="chip" type="button" data-s="todo"><span class="dot"></span><span class="lbl">ยังไม่เริ่ม</span></button>
+        </div>
+        <div class="detail" id="b8" hidden>
+          <section class="q">
+            <h3>ทำอะไร</h3>
+            <p>ครูให้เรารันโปรแกรมสดๆ ให้ดู เหมือนเล่นกลต่อหน้าคน ต้องซ้อมให้ไม่พลาด เราจะทำคำสั่งเดียวที่รันทุกขั้นตามลำดับ และเตรียมแผนสำรองไว้เผื่อบางอย่างช้าหรือพัง</p>
+          </section>
+          <section class="q">
+            <h3>ทำไมต้องทำ</h3>
+            <p>ทุกครั้งที่แสดงสด มีโอกาสผิดพลาดได้ เช่น เครื่องช้า อินเทอร์เน็ตหลุด หรือพิมพ์คำสั่งผิดตอนตื่นเต้น การซ้อมและมีแผนสำรองทำให้ใจเย็น</p>
+          </section>
+          <section class="q">
+            <h3>เราจะได้อะไร</h3>
+            <p>ครูเห็นว่าสิ่งที่เขียนในรายงานทำงานได้จริง หลังจากนั้นยังมีงานต่ออีกสองกำหนด คือนำเสนอวันอังคารที่ 17 พฤศจิกายน (15%) และส่งรายงานฉบับสมบูรณ์พร้อมโค้ดวันจันทร์ที่ 30 พฤศจิกายน</p>
+          </section>
+          <p class="real"><b>ชื่อจริงในรายงาน:</b> Live Code Demonstration ส่วนหนึ่งของคะแนน Progress Report ในวิชา ITCS544</p>
+        </div>
+      </li>
+    </ol>
+
+    <aside class="panel" aria-label="สรุปความคืบหน้า">
+      <section class="box">
+        <h2>ไปได้ไกลแค่ไหนแล้ว</h2>
+        <div class="meter-num" id="pct">0%</div>
+        <div class="meter"><div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="ความคืบหน้าทั้งหมด" id="pbar"><div class="meter-fill" id="pfill"></div></div></div>
+        <p class="meter-note" id="pnote"></p>
+      </section>
+
+      <section class="box">
+        <h2>อีกกี่วันถึงกำหนด</h2>
+        <ul class="days" id="days"></ul>
+      </section>
+
+      <section class="box">
+        <h2>งานที่ยังเหลือ</h2>
+        <ul class="todo" id="todo"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

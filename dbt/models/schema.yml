@@ -1,0 +1,68 @@
+version: 2
+models:
+  - name: stg_channel_clean
+    description: Channel log after union, de-duplication, case fix and imputation
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: channel_name
+        data_tests: [not_null]
+  - name: dq_ground_truth
+  - name: dim_branch
+    description: Branch dimension, SCD Type 2
+    columns:
+      - name: branch_key
+        data_tests: [unique, not_null]
+      - name: region
+        data_tests: [not_null]
+  - name: dim_type
+    columns:
+      - name: type_key
+        data_tests: [unique, not_null]
+      - name: type_name
+        data_tests:
+          - unique
+          - accepted_values:
+              arguments:
+                values: ['CASH_IN', 'CASH_OUT', 'DEBIT', 'PAYMENT', 'TRANSFER']
+  - name: dim_channel
+    columns:
+      - name: channel_key
+        data_tests: [unique, not_null]
+      - name: channel_name
+        data_tests: [unique, not_null]
+  - name: dim_time
+    columns:
+      - name: time_key
+        data_tests: [unique, not_null]
+  - name: fact_transaction
+    description: One row per transaction (grain); txn_id is a degenerate dimension
+    columns:
+      - name: txn_id
+        data_tests: [unique, not_null]
+      - name: time_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_time'), field: time_key}
+      - name: type_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_type'), field: type_key}
+      - name: channel_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_channel'), field: channel_key}
+      - name: branch_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_branch'), field: branch_key}
+      - name: is_fraud
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false

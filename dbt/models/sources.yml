@@ -1,0 +1,29 @@
+version: 2
+sources:
+  - name: raw
+    schema: public
+    description: Landing and staging tables loaded by sql/01_paysim_raw.sql and sql/07_staging_sources.sql
+    tables:
+      - name: paysim_raw
+        description: PaySim CSV as loaded, one row per transaction
+        columns:
+          - name: txn_id
+            data_tests: [unique, not_null]
+          - name: step
+            data_tests: [not_null]
+          - name: type
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['CASH_IN', 'CASH_OUT', 'DEBIT', 'PAYMENT', 'TRANSFER']
+          - name: isfraud
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [0, 1]
+                    quote: false
+      - name: stg_channel_log_a
+      - name: stg_channel_log_b
+      - name: stg_branch_master
+      - name: stg_holiday_calendar
